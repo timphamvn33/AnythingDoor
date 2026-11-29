@@ -100,8 +100,6 @@ npm install
 npm run dev
 ```
 
-Open the URL printed by Vite (typically `http://localhost:5173`) in your browser. The frontend connects to the backend at `http://localhost:3000` by default. Keep the database, backend, and frontend running while using the app.
-
 ### Restaurant discovery with OpenStreetMap
 
 ```text
@@ -116,18 +114,4 @@ Create an account at [SousLab](https://souslab.site/signin)
 ### Google Places restaurant photos
 https://console.cloud.google.com/
 
-## Deploy publicly (Vercel + Render + Neon)
-
-This setup hosts the Vite frontend on Vercel, the NestJS API on Render, and PostgreSQL on Neon. You will need the repository pushed to GitHub.
-
-### 1. Create the hosted database
-
-In `Neon`
-
-### 2. Deploy the backend
-
-In `render`
-
-### 3. Deploy the frontend
-
-In `Vercel`
+## Deploy publicly using (Vercel + Render + Neon)
