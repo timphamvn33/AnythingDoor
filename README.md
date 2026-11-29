@@ -11,11 +11,12 @@ A full-stack food delivery web application inspired by DoorDash. Built using mod
 - **User Roles**: Customer, Restaurant Owner, Delivery Driver
 - **Browse & Search Restaurants**
 - **Restaurant Management Dashboard**
-- **AI restaurant discovery and owner business assistant** (configure an OpenAI-compatible API)
+- **AI restaurant discovery and owner business assistant**
 - **Cart & Order Placement**
 - **Real-time Order Tracking**
 - **Notifications System**
-- **Admin Panel (optional)**
+- **Email verification for sign-ups and password resets**
+- **Manage the Employees from the Owner Page**
 
 ---
 
@@ -77,15 +78,6 @@ $env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/anythingdoor?
 npm run start:dev
 ```
 
-The backend runs at `http://localhost:3000`. Keep this terminal open.
-
-New accounts require email verification before they are created. Configure `FRONTEND_URL`,
-`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` in the
-backend environment (see `backend/.env.example`). Verification links expire after five
-minutes; sign up again to request another link. Existing accounts can sign in as before.
-The verification page asks for the signup password before creating the account, so an
-unsolicited email cannot create an account merely by being opened.
-
 ### 5. Start the frontend
 
 Open a **third PowerShell terminal** in the repository root:
@@ -109,5 +101,3 @@ OSM_OVERPASS_URL=https://your-overpass.example/api/interpreter
 
 ### Google Places restaurant photos
 https://console.cloud.google.com/
-
-## Deploy publicly using (Vercel + Render + Neon)
