@@ -182,12 +182,7 @@ export default function RestaurantDiscovery({
         <h2 id="discovery-heading" className="text-2xl font-semibold">
           Discover nearby restaurants
         </h2>
-        <p className="text-sm text-gray-600">
-          Search a US address, city and state, or ZIP. Typing sends your partial input to Geoapify
-          for suggestions; live search sends coordinates to the restaurant data provider and may
-          send the location to the configured geocoder. Use a city or ZIP instead of a street
-          address if you prefer.
-        </p>
+        <p className="text-sm text-gray-600">Input US address, city and state, or ZIP.</p>
       </div>
       <form
         className="flex flex-wrap items-end gap-2"

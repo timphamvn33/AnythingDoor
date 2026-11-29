@@ -185,18 +185,6 @@ export default function Chatbot() {
             <h2 className="font-semibold">
               {statusError ? 'Chatbot service unavailable' : 'Chatbot setup pending'}
             </h2>
-            <p className="mt-1">
-              {statusError ||
-                'The chatbot interface is ready, but AI replies are disabled until the backend is configured.'}
-            </p>
-            {!statusError && (
-              <p className="mt-2">
-                Add <code className="rounded bg-amber-100 px-1">OPENAI_API_KEY</code> to the backend
-                environment, then restart the backend. Optional:{' '}
-                <code className="rounded bg-amber-100 px-1">OPENAI_BASE_URL</code> and{' '}
-                <code className="rounded bg-amber-100 px-1">OPENAI_MODEL</code>.
-              </p>
-            )}
           </section>
         )}
 
