@@ -1,7 +1,9 @@
 import api from '@/api/axios';
+import axios from 'axios';
 import { AUTH_ENDPOINTS } from '@/api/endpoints';
 import type { LogininPayload, SignupPayload } from '@/schemas/auth.schema';
-import { saveTokens, clearTokens } from '@/utils/token';
+import type { User } from '@/types/user.types';
+import { saveTokens, clearTokens, getRefreshToken } from '@/utils/token';
 
 export const login = async (data: LogininPayload) => {
   try {
@@ -60,17 +62,36 @@ export const resetPassword = async (token: string, password: string): Promise<st
   }
 };
 
-export const refreshToken = async () => {
-  const refresh = localStorage.getItem('refreshToken');
+class MissingRefreshTokenError extends Error {}
 
-  if (!refresh) throw new Error('No refresh token found');
+export const isExpiredSession = (error: unknown) =>
+  error instanceof MissingRefreshTokenError ||
+  (axios.isAxiosError(error) && (error.response?.status === 401 || error.response?.status === 403));
 
-  const res = await api.post(AUTH_ENDPOINTS.REFRESH_TOKEN, { refreshToken: refresh });
-  const { accessToken, refreshToken: newRefresh, user } = res.data;
-  saveTokens(accessToken, newRefresh);
-  localStorage.setItem('user', JSON.stringify(user));
+interface RefreshResponse {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
+}
 
-  return { accessToken, refreshToken: newRefresh, user };
+let refreshInFlight: Promise<RefreshResponse> | undefined;
+
+export const refreshToken = () => {
+  if (refreshInFlight) return refreshInFlight;
+
+  const refresh = getRefreshToken();
+  refreshInFlight = (async () => {
+    if (!refresh) throw new MissingRefreshTokenError('No refresh token found');
+    const res = await api.post<RefreshResponse>(AUTH_ENDPOINTS.REFRESH_TOKEN, { refreshToken: refresh });
+    if (getRefreshToken() !== refresh) throw new Error('Session changed during token refresh');
+    const { accessToken, refreshToken: newRefresh, user } = res.data;
+    localStorage.setItem('user', JSON.stringify(user));
+    saveTokens(accessToken, newRefresh);
+    return { accessToken, refreshToken: newRefresh, user };
+  })().finally(() => {
+    refreshInFlight = undefined;
+  });
+  return refreshInFlight;
 };
 
 export const getAdminData = async () => {

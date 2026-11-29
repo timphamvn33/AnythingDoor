@@ -5,7 +5,7 @@ import * as userService from '@/services/user.service';
 import type { LogininPayload, SignupPayload, UserPaswordUpdate } from '@/schemas/auth.schema';
 import type { User } from '@/types/user.types';
 import type { UpdateUserData } from '@/schemas/user.schema';
-import { scheduleAutoLogout } from '@/services/auto-logout';
+import { startSessionRefresh } from '@/services/auto-logout';
 
 interface AuthContextType {
   user: User | null;
@@ -30,12 +30,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
+  useEffect(() => {
+    if (user?.id) return startSessionRefresh();
+  }, [user?.id]);
+
   const login = async (credentials: LogininPayload) => {
     try {
       const userData = await authService.login(credentials);
       setUser(userData);
       localStorage.setItem('user', JSON.stringify(userData));
-      scheduleAutoLogout();
       return userData;
     } catch (error: any) {
       console.error('Login failed', error);

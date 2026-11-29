@@ -57,7 +57,7 @@ export default function StorePage() {
   const { storeId } = useParams();
   const [store, setStore] = useState<StorePayload>();
   const [items, setItems] = useState<ItemPayload[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(true);
   const [isViewBy, setIsViewBy] = useState<boolean>(false);
   const [itemToDelete, setItemToDelete] = useState<ItemPayload | null>();
   const [item, setItem] = useState<ItemPayload | null>(null);
@@ -145,6 +145,8 @@ export default function StorePage() {
 
   useEffect(() => {
     setLoading(true);
+    setStore(undefined);
+    setItems([]);
     fetchStoreandItems(storeId ?? '');
     const owner =
       !getDemoRestaurant(storeId ?? '') && (user?.role.includes('restaurant_owner') ?? false);
@@ -177,6 +179,8 @@ export default function StorePage() {
       } finally {
         setLoading(false);
       }
+    } else {
+      setLoading(false);
     }
   };
 
@@ -394,8 +398,10 @@ export default function StorePage() {
         </div> */}
         {/* Render loading skeleton or main content */}
         {/* Main Content */}
-        {loading || !store ? (
+        {loading ? (
           <StorePageSkeleton />
+        ) : !store ? (
+          <p role="alert" className="p-4 text-red-700">Unable to load the store and menu.</p>
         ) : (
           <>
             <DialogStore

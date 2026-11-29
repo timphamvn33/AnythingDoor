@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import PageWrapper from '@/components/layout/PageWrapper';
 import Navbar from '@/components/layout/Navbar';
 import { Button } from '@/components/ui/button';
@@ -14,6 +14,15 @@ import OrderSummary from '@/components/cart/OrderSummary';
 import UserInfoCart from '@/components/cart/UserInfoCart';
 import PaymentMethod from '@/components/cart/PaymentMethod';
 import { deleteOrderItem, updateOrderItem } from '@/services/order-items.service';
+import OrderStatusCard from '@/components/cart/OrderStatusCard';
+import LoadingCards from '@/components/skeletons/LoadingCards';
+import {
+  cancelRestaurantOrder,
+  checkoutOrder,
+  confirmOrderReceived,
+  deleteRestaurantOrder,
+} from '@/services/restaurant-order.service';
+import { useOrderEvents } from '@/hooks/useOrderEvents';
 import { useCart } from '@/context/cart.context';
 import {
   clearDemoCart,
@@ -27,6 +36,9 @@ export default function CartPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [submitted, setSubmitted] = useState<Order[]>([]);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const loadSequence = useRef(0);
   const [total, setTotal] = useState<number>(0);
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [demoCart, setDemoCart] = useState<DemoCartItem[]>(getDemoCart);
@@ -39,10 +51,86 @@ export default function CartPage() {
   const { refreshCount } = useCart();
 
   useEffect(() => {
-    if (user?.id && getDemoCart().length === 0) {
+    if (user?.id) {
       getTheOrderItem();
+    } else {
+      setLoadedUserId(null);
     }
-  }, [user]);
+    return () => {
+      loadSequence.current++;
+    };
+  }, [user?.id]);
+
+  const removeSubmitted = (orderId: string) =>
+    setSubmitted(prev => prev.filter(o => o.id !== orderId));
+
+  const handleCheckout = async () => {
+    try {
+      const order = orders[0];
+      const placed = await checkoutOrder(order.id);
+      setOrders([]);
+      setTotal(0);
+      setSubmitted(prev => [...prev, placed as unknown as Order]);
+      refreshCount();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Unable to place the order');
+    }
+  };
+
+  const handleCancelSubmitted = async (order: Order) => {
+    try {
+      await cancelRestaurantOrder(order.restaurantId!, order.id);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Unable to cancel the order');
+    }
+  };
+
+  const handleReceived = async (order: Order) => {
+    try {
+      await confirmOrderReceived(order.restaurantId!, order.id);
+      removeSubmitted(order.id);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Unable to confirm the order');
+    }
+  };
+
+  const handleDismiss = async (order: Order) => {
+    try {
+      await deleteRestaurantOrder(order.restaurantId!, order.id);
+      removeSubmitted(order.id);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || 'Unable to dismiss the order');
+    }
+  };
+
+  // Real-time status updates for the buyer's submitted orders.
+  useOrderEvents(!!user, event => {
+    if (event.userId !== user?.id || !event.order) return;
+    const updated = event.order as unknown as Order;
+    if (event.type === 'order.deleted' || updated.status === 'done') {
+      removeSubmitted(event.orderId);
+      return;
+    }
+    setSubmitted(prev =>
+      prev.some(o => o.id === updated.id)
+        ? prev.map(o => (o.id === updated.id ? { ...o, ...updated } : o))
+        : [...prev, updated],
+    );
+  }, () => {
+    void getTheOrderItem();
+  });
+
+  const hasCartItems = orders.some(order => order.orderItems.length > 0);
+  const loadingOrders = !!user?.id && loadedUserId !== user.id;
+  const orderStatusCards = submitted.map(order => (
+    <OrderStatusCard
+      key={order.id}
+      order={order}
+      onCancel={handleCancelSubmitted}
+      onReceived={handleReceived}
+      onDismiss={handleDismiss}
+    />
+  ));
 
   const changeDemoQuantity = (itemId: string, quantity: number) => {
     setDemoCart(updateDemoCartItemQuantity(itemId, quantity));
@@ -55,10 +143,15 @@ export default function CartPage() {
 
   // get the order item
   const getTheOrderItem = async () => {
+    const userId = user?.id;
+    if (!userId) return;
+    const sequence = ++loadSequence.current;
     try {
-      const res = await getOrderByUserId(user?.id!);
-      if (res) {
-        const orders = res.data as Order[];
+      const res = await getOrderByUserId(userId);
+      if (sequence === loadSequence.current && res) {
+        const all = res.data as Order[];
+        const orders = all.filter(order => !order.restaurantId);
+        setSubmitted(all.filter(order => order.restaurantId && order.status !== 'done'));
 
         //setTotal
         let total = 0;
@@ -71,7 +164,9 @@ export default function CartPage() {
         setOrders(orders);
       }
     } catch (error: any) {
-      toast.error('unable to get order-items');
+      if (sequence === loadSequence.current) toast.error('unable to get order-items');
+    } finally {
+      if (sequence === loadSequence.current) setLoadedUserId(userId);
     }
   };
 
@@ -164,6 +259,7 @@ export default function CartPage() {
             <Home className="mr-2 h-4 w-4" />
             Continue browsing
           </Button>
+          {loadingOrders ? <LoadingCards label="Loading your orders" /> : orderStatusCards}
           <section className="rounded-xl border bg-white p-5 shadow-sm">
             <h1 className="text-2xl font-semibold">Sample cart</h1>
             <p className="mt-1 text-sm text-gray-600">
@@ -190,9 +286,7 @@ export default function CartPage() {
                       type="number"
                       min={0}
                       value={quantity}
-                      onChange={event =>
-                        changeDemoQuantity(item.id!, Number(event.target.value))
-                      }
+                      onChange={event => changeDemoQuantity(item.id!, Number(event.target.value))}
                       className="w-20 rounded border px-2 py-1"
                     />
                     <span className="w-20 text-right font-medium">
@@ -215,9 +309,6 @@ export default function CartPage() {
                 onClick={() => {
                   clearDemoCart();
                   setDemoCart([]);
-                  if (user?.id) {
-                    getTheOrderItem();
-                  }
                 }}
               >
                 Clear sample cart
@@ -247,58 +338,63 @@ export default function CartPage() {
           </Button>
         </div>
 
-        {/* Order Summary */}
-        <OrderSummary
-          orders={orders}
-          isEditing={isEditing}
-          total={total}
-          sectionNm="order"
-          toggleSection={toggleSection}
-          isOpen={isOpen('order')}
-          setIsEditing={setIsEditing}
-          handleQuantityChange={handleQuantityChange}
-          handleDeleteItem={handleDeleteItem}
-        />
+        {loadingOrders ? <LoadingCards label="Loading your cart and orders" /> : orderStatusCards}
 
-        {/* User Info Section */}
-        <UserInfoCart
-          sectionNm="user"
-          toggleSection={toggleSection}
-          isOpen={isOpen('user')}
-          user={user!}
-        />
+        {!loadingOrders && hasCartItems && (
+          <>
+            {/* Order Summary */}
+            <OrderSummary
+              orders={orders}
+              isEditing={isEditing}
+              total={total}
+              sectionNm="order"
+              toggleSection={toggleSection}
+              isOpen={isOpen('order')}
+              setIsEditing={setIsEditing}
+              handleQuantityChange={handleQuantityChange}
+              handleDeleteItem={handleDeleteItem}
+            />
 
-        {/* Payment Method Section */}
-        <PaymentMethod
-          sectionNm="payment"
-          toggleSection={toggleSection}
-          isOpen={isOpen('payment')}
-        />
+            {/* User Info Section */}
+            <UserInfoCart
+              sectionNm="user"
+              toggleSection={toggleSection}
+              isOpen={isOpen('user')}
+              user={user!}
+            />
 
-        {/* CTA Buttons */}
-        <div className="flex flex-col col-end-1 gap-2 pt-6">
-          {orders.some(order => order.orderItems.some(item => !item.menuItem)) && (
-            <p role="status" className="text-sm text-red-600">
-              Remove unavailable items before proceeding to checkout.
-            </p>
-          )}
-          <Button disabled={orders.some(order => order.orderItems.some(item => !item.menuItem))} onClick={() => {toast.info('Thank you for choosing us. We have successfully accepted your order, and your items are now ready for repair.');
-            setTimeout(() => {
-              navigate('/landing')
-            }, 1500);
-          }}>
-            Proceed to Checkout
-          </Button>
-          <Button
-            variant={orders?.length === 0 ? 'outline' : 'destructive'}
-            disabled={orders?.length === 0}
-            onClick={() => {
-              handleDeleteOrder();
-            }}
-          >
-            Cancel
-          </Button>
-        </div>
+            {/* Payment Method Section */}
+            <PaymentMethod
+              sectionNm="payment"
+              toggleSection={toggleSection}
+              isOpen={isOpen('payment')}
+            />
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col col-end-1 gap-2 pt-6">
+              {orders.some(order => order.orderItems.some(item => !item.menuItem)) && (
+                <p role="status" className="text-sm text-red-600">
+                  Remove unavailable items before proceeding to checkout.
+                </p>
+              )}
+              <Button
+                disabled={orders.some(order => order.orderItems.some(item => !item.menuItem))}
+                onClick={handleCheckout}
+              >
+                Proceed to Checkout
+              </Button>
+              <Button
+                variant={orders?.length === 0 ? 'outline' : 'destructive'}
+                disabled={orders?.length === 0}
+                onClick={() => {
+                  handleDeleteOrder();
+                }}
+              >
+                Cancel
+              </Button>
+            </div>
+          </>
+        )}
       </div>
     </PageWrapper>
   );

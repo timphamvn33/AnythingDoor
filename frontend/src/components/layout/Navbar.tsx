@@ -8,6 +8,7 @@ import { useCart } from '@/context/cart.context';
 import { getDemoCart } from '@/data/demo-restaurants';
 import { getCurrentLocation, LOCATION_UPDATED_EVENT } from '@/services/location.service';
 import { useEffect, useState } from 'react';
+import OrderBell, { GetOrdersButton } from './OrderBell';
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -49,22 +50,22 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-gray-400/80 border-b shadow-sm">
-      <div className="container mx-auto px-4 py-3 flex items-center justify-between relative">
+      <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 relative">
         {/* Responsive Logo Position */}
         <div
-          className="text-2xl lg:text-3xl font-semibold lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2 cursor-pointer"
+          className="text-xl sm:text-2xl lg:text-3xl font-semibold shrink-0 lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2 cursor-pointer"
           onClick={() => navigate(user ? '/landing' : '/')}
         >
           AnythingDoor
         </div>
 
         {/* Right Side Buttons / Icons */}
-        <div className="flex gap-4 items-center ml-auto">
+        <div className="flex gap-2 sm:gap-4 items-center ml-auto">
           {!user ? (
             <>
               {locationBadge}
               <Button variant="outline" onClick={() => navigate('/chat?mode=buyer')}>
-                <MessageCircle className="mr-2 h-4 w-4" /> Chat
+                <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Chat</span>
               </Button>
               <Button variant="outline" onClick={() => navigate('/sign-in')}>
                 Sign In
@@ -78,30 +79,33 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1 sm:gap-4">
                 {user?.role.includes('restaurant_owner') && (
                   <>
                     <Button variant="outline" onClick={() => navigate('/landing/stores/owner')}>
-                      <Store className="w-4 h-4 mr-2" /> My Restaurant
+                      <Store className="w-4 h-4 lg:mr-2" /> <span className="hidden lg:inline">My Restaurant</span>
                     </Button>
+                    <GetOrdersButton onClick={() => navigate('/landing/orders')} />
                     <Button variant="outline" onClick={() => navigate('/chat?mode=owner')}>
-                      <MessageCircle className="mr-2 h-4 w-4" /> Business AI
+                      <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Business AI</span>
                     </Button>
                   </>
                 )}
                 {!user?.role.includes('restaurant_owner') && (
                   <Button variant="outline" onClick={() => navigate('/chat?mode=buyer')}>
-                    <MessageCircle className="mr-2 h-4 w-4" /> Chat
+                    <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Chat</span>
                   </Button>
                 )}
 
                 {locationBadge}
 
-                <div
-                  className="relative"
-                  onClick={() =>
-                    cartCount + demoCartCount > 0 ? navigate('/landing/cart') : undefined
-                  }
+                <OrderBell />
+
+                <button
+                  type="button"
+                  aria-label="View cart and order status"
+                  className="relative inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground h-10 w-10 p-2"
+                  onClick={() => navigate('/landing/cart')}
                 >
                   {/* Badge */}
                   {cartCount + demoCartCount > 0 && (
@@ -109,16 +113,8 @@ export default function Navbar() {
                       {cartCount + demoCartCount}
                     </span>
                   )}
-                  <div
-                    className={cn(
-                      'inline-flex items-center justify-center rounded-md text-sm font-medium transition-colors',
-                      'hover:bg-accent hover:text-accent-foreground',
-                      'h-10 w-10 p-2',
-                    )}
-                  >
-                    <ShoppingCart className="h-6 w-6 stroke-[2]" />
-                  </div>
-                </div>
+                  <ShoppingCart className="h-6 w-6 stroke-[2]" />
+                </button>
 
                 <div
                   onClick={() => navigate('/profile')}

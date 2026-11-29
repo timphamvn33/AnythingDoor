@@ -23,7 +23,7 @@ export const CartProvider = ({ children }: { children: ReactNode }) => {
     try {
       let count = 0;
       const res = await getOrderByUserId(user.id);
-      const orders = res.data as Order[];
+      const orders = (res.data as Order[]).filter(order => !order.restaurantId);
       orders.forEach(order => {
         count += order.orderItems.reduce((sum, item) => sum + item.quantity, 0);
       });

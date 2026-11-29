@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import LocationAutocomplete from '@/components/shared/LocationAutocomplete';
 import RestaurantPhoto from '@/components/shared/RestaurantPhoto';
+import LoadingCards from '@/components/skeletons/LoadingCards';
 import {
   discoverRestaurants,
   getSavedRestaurants,
@@ -240,7 +241,14 @@ export default function RestaurantDiscovery({
         Distance defaults to 5 miles. Changing the 1–25 mile radius automatically refreshes the last
         search and may contact the live providers.
       </p>
-      {loading && <p role="status">Searching restaurants…</p>}
+      {loading && (
+        <LoadingCards
+          label="Searching restaurants"
+          image
+          count={6}
+          className="grid grid-cols-1 gap-3 @min-[22rem]:grid-cols-2 @min-[38rem]:grid-cols-3 @min-[54rem]:grid-cols-6"
+        />
+      )}
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}

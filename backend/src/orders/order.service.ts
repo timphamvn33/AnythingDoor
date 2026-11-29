@@ -63,7 +63,7 @@ export class OrderService {
 
   async initOrAddItem(userId: string, itemData: CreateOrderItemDto) {
     let order = await this.prisma.order.findFirst({
-      where: { userId, status: OrderStatus.pending },
+      where: { userId, status: OrderStatus.pending, restaurantId: null },
     });
 
     if (!order) {

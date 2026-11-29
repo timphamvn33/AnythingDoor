@@ -8,7 +8,7 @@ import DialogStore from '@/components/dialog/DialogStore';
 import { getStores } from '@/services/store.service';
 import { useAuth } from '@/context/auth.context';
 import StoreInfo from '@/components/shared/StoreInfo';
-import StoresSkeleton from '@/components/skeletons/StoresSkeleton';
+import LoadingCards from '@/components/skeletons/LoadingCards';
 import type { Store } from '@/types/store.types';
 import { toast, Toaster } from 'sonner';
 
@@ -27,18 +27,14 @@ export default function Stores() {
   const [stores, setStores] = useState<Store[]>([]);
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState<Boolean>(false);
+  const [loading, setLoading] = useState(true);
   useEffect(() => {
-    const getAllStores = async () => {
-      setLoading(true);
-      getStoresByOwnerId(user?.id ?? '');
-    };
-
-    getAllStores();
+    void getStoresByOwnerId(user?.id ?? '');
   }, [user?.id]);
 
   const getStoresByOwnerId = async (ownerId: string) => {
     if (ownerId) {
+      setLoading(true);
       try {
         const res = await getStores(ownerId);
         setStores(res?.data || []);
@@ -70,57 +66,59 @@ export default function Stores() {
     <PageWrapper>
       <Navbar />
 
-      {loading || !stores ? (
-        <StoresSkeleton />
-      ) : (
-        <>
-          <DialogStore
-            open={openStoreDialog}
-            onClose={handleDialogOnclose}
-            onSave={handleSaveNewStore}
-            onError={msg => toast.error(msg)}
-            onSuccess={msg => toast.success(msg)}
-            store={null}
+      <DialogStore
+        open={openStoreDialog}
+        onClose={handleDialogOnclose}
+        onSave={handleSaveNewStore}
+        onError={msg => toast.error(msg)}
+        onSuccess={msg => toast.success(msg)}
+        store={null}
+      />
+
+      <main className="p-4 md:p-8 overflow-y-auto">
+        <div className="text-center py-12">
+          <h1 className="text-3xl font-bold">Are you ready for your own store?</h1>
+          <p className="mt-3 text-lg text-gray-600">We can make your dream store come true.</p>
+        </div>
+        <div className="flex justify-center mb-6">
+          <Button onClick={handleAddNewStore}>
+            <Plus className="w-4 h-4 mr-2" /> Add New Store
+          </Button>
+        </div>
+
+        {loading ? (
+          <LoadingCards
+            label="Loading your stores"
+            image
+            className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4"
           />
-
-          <main className="p-4 md:p-8 overflow-y-auto">
-            <div className="text-center py-12">
-              <h1 className="text-3xl font-bold">Are you ready for your own store?</h1>
-              <p className="mt-3 text-lg text-gray-600">We can make your dream store come true.</p>
-            </div>
-            <div className="flex justify-center mb-6">
-              <Button onClick={handleAddNewStore}>
-                <Plus className="w-4 h-4 mr-2" /> Add New Store
-              </Button>
-            </div>
-
-            <div className={`grid w-full gap-6 ${storeGridCols(stores.length)}`}>
-              {stores.map(store => (
-                <div
-                  key={store.id}
-                  className={`bg-white rounded-xl p-4 shadow-md border border-gray-200 hover:shadow-lg transition cursor-pointer ${
-                    stores.length === 1 ? 'min-h-[55vh] p-8 [&_h3]:text-3xl' : 'min-h-48'
-                  }`}
-                  onClick={() => navigate(`/landing/store/${store.id}`)}
-                >
-                  <StoreInfo
-                    name={store?.name}
-                    openHrs={store?.openHrs}
-                    closeHrs={store?.closeHrs}
-                    category={store?.category}
-                    description={store?.description}
-                    address={store?.address}
-                    phoneNumber={store?.phoneNumber}
-                    hours={store?.hours}
-                    imageUrl={store?.logoUrl}
-                    showImage
-                  />
-                </div>
-              ))}
-            </div>
-          </main>
-        </>
-      )}
+        ) : (
+          <div className={`grid w-full gap-6 ${storeGridCols(stores.length)}`}>
+            {stores.map(store => (
+              <div
+                key={store.id}
+                className={`bg-white rounded-xl p-4 shadow-md border border-gray-200 hover:shadow-lg transition cursor-pointer ${
+                  stores.length === 1 ? 'min-h-[40vh] p-4 sm:min-h-[55vh] sm:p-8 [&_h3]:text-2xl sm:[&_h3]:text-3xl' : 'min-h-48'
+                }`}
+                onClick={() => navigate(`/landing/store/${store.id}`)}
+              >
+                <StoreInfo
+                  name={store?.name}
+                  openHrs={store?.openHrs}
+                  closeHrs={store?.closeHrs}
+                  category={store?.category}
+                  description={store?.description}
+                  address={store?.address}
+                  phoneNumber={store?.phoneNumber}
+                  hours={store?.hours}
+                  imageUrl={store?.logoUrl}
+                  showImage
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
       <Toaster richColors position="top-center" />
     </PageWrapper>
   );

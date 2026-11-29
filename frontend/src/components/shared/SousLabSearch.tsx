@@ -6,6 +6,7 @@ import { getCurrentLocation } from '@/services/location.service';
 import { searchSousLab, type SousLabRestaurant } from '@/services/souslab.service';
 import { categoryMatches } from '@/utils/category';
 import SousLabUsage from '@/components/shared/SousLabUsage';
+import LoadingCards from '@/components/skeletons/LoadingCards';
 
 interface SearchSnapshot {
   zip: string;
@@ -154,7 +155,6 @@ export default function SousLabSearch({
           Search menus
         </Button>
       </form>
-      {loading && <p role="status">Loading SousLab data…</p>}
       {error && (
         <p role="alert" className="text-sm text-red-700">
           {error}
@@ -215,6 +215,7 @@ export default function SousLabSearch({
           )}
         </div>
       )}
+      {loading && <LoadingCards label="Loading SousLab restaurants" />}
       <p className="text-xs text-gray-600">
         Menu data from{' '}
         <a

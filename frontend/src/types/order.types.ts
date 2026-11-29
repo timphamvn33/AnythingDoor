@@ -1,4 +1,4 @@
-import type { PaymentStatus } from '@db/generated/prisma/client';
+import type { RestaurantOrderStatus } from '@/services/restaurant-order.service';
 import type { ItemProps } from './item.types';
 
 export interface OrderItem {
@@ -16,8 +16,10 @@ export interface Order {
   userId: string;
   addressId: string | null;
   paymentId: string | null;
-  status: PaymentStatus;
+  status: RestaurantOrderStatus;
   total: number;
+  restaurantId: string | null;
+  submittedAt: string | null;
   orderItems: OrderItem[];
   createdAt: string;
   updatedAt: string;

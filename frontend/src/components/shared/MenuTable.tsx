@@ -191,9 +191,9 @@ export default function MenuTable({
         )}
       </div>
       <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-sm max-md:block">
           <caption className="sr-only">{title}</caption>
-          <thead className="bg-gray-100">
+          <thead className="bg-gray-100 max-md:sr-only">
             <tr>
               {[
                 'Image',
@@ -215,7 +215,7 @@ export default function MenuTable({
               )}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-md:block">
             {editing
               ? rows.map((row, index) => (
                   <tr key={row.key} className="border-t bg-white">
@@ -305,8 +305,8 @@ export default function MenuTable({
                   ...items.map(item => ({ key: item.id, item, draft: undefined })),
                   ...drafts.map(draft => ({ key: draft.key, item: draft.item, draft })),
                 ].map(({ key, item, draft }) => (
-                  <tr key={key} className={`border-t ${draft ? 'bg-red-50' : 'bg-white'}`}>
-                    <td className="p-3">
+                  <tr key={key} className={`border-t max-md:block max-md:p-3 ${draft ? 'bg-red-50' : 'bg-white'}`}>
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Image">
                       {item.imgUrl ? (
                         <img src={item.imgUrl} alt="" className="h-14 w-14 rounded object-cover" />
                       ) : (
@@ -315,19 +315,19 @@ export default function MenuTable({
                         </span>
                       )}
                     </td>
-                    <td className="p-3 font-medium">
+                    <td className="p-3 font-medium max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Name">
                       {item.name}
                       {draft && <p className="text-red-600">Duplicate draft: rename and save.</p>}
                     </td>
-                    <td className="p-3">{item.description || 'No description provided'}</td>
-                    <td className="p-3">${Number(item.price).toFixed(2)}</td>
-                    <td className="p-3">{item.category.join(', ') || '—'}</td>
-                    <td className="p-3">{item.ingredients || '—'}</td>
-                    <td className="p-3">
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Description">{item.description || 'No description provided'}</td>
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Price">${Number(item.price).toFixed(2)}</td>
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Categories">{item.category.join(', ') || '—'}</td>
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Ingredients">{item.ingredients || '—'}</td>
+                    <td className="p-3 max-md:block max-md:p-1 max-md:before:mr-2 max-md:before:font-semibold max-md:before:text-gray-500 max-md:before:content-[attr(data-label)]" data-label="Availability">
                       {item.available === false ? 'Unavailable' : 'Available'}
                     </td>
                     {hasActions && (
-                      <td className="p-3">
+                      <td className="p-3 max-md:block max-md:p-1">
                         {isOwner && (
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>

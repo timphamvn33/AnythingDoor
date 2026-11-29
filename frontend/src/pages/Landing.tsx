@@ -9,6 +9,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast, Toaster } from 'sonner';
 import { getAllItem } from '@/services/item.service';
 import ItemInfo from '@/components/shared/ItemInfo';
+import ItemInfoSkeleton from '@/components/skeletons/ItemInfoSkeleton';
 import type { ItemPayload } from '@/schemas/item.schema';
 import DialogOrderItem from '@/components/dialog/DialogOrderItem';
 import { initOrAddItem } from '@/services/order.service';
@@ -23,6 +24,7 @@ export default function LandingPage() {
   const [searchText, setSearchText] = useState('');
   const location = useLocation();
   const [items, setItems] = useState<ItemPayload[]>([]);
+  const [loadingItems, setLoadingItems] = useState(true);
   const [openDialogOrderItem, setOpenDialogOrderItem] = useState<boolean>(false);
   const [selectedItem, setSelectedItem] = useState<ItemPayload | null>(null);
   const { user } = useAuth();
@@ -42,6 +44,8 @@ export default function LandingPage() {
       setItems(fetchItems);
     } catch (error: any) {
       toast.error(`Unable to get all menu item: ` + error);
+    } finally {
+      setLoadingItems(false);
     }
   };
 
@@ -140,25 +144,36 @@ export default function LandingPage() {
               </summary>
               <section className="mt-10">
                 <h2 className="mb-4 text-2xl font-semibold">Menu items from restaurants</h2>
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                  {items
-                    .filter(
-                      item =>
-                        `${item.name} ${item.category.join(' ')}`
-                          .toLowerCase()
-                          .includes(searchText.trim().toLowerCase()) &&
-                        (selectedCategory === 'All' || item.category.includes(selectedCategory)),
-                    )
-                    .map(item => (
-                      <ItemInfo
-                        key={item.id}
-                        item={item}
-                        isReadOnly={true}
-                        onClick={() => handleClickOnItem(item)}
-                        handleAddItemToCart={handleAddItemToCart}
-                      />
-                    ))}
-                </div>
+                {loadingItems ? (
+                  <div role="status" aria-label="Loading partner menu items">
+                    <span className="sr-only">Loading partner menu items...</span>
+                    <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" aria-hidden="true">
+                      {Array.from({ length: 6 }, (_, index) => (
+                        <ItemInfoSkeleton key={index} />
+                      ))}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {items
+                      .filter(
+                        item =>
+                          `${item.name} ${item.category.join(' ')}`
+                            .toLowerCase()
+                            .includes(searchText.trim().toLowerCase()) &&
+                          (selectedCategory === 'All' || item.category.includes(selectedCategory)),
+                      )
+                      .map(item => (
+                        <ItemInfo
+                          key={item.id}
+                          item={item}
+                          isReadOnly={true}
+                          onClick={() => handleClickOnItem(item)}
+                          handleAddItemToCart={handleAddItemToCart}
+                        />
+                      ))}
+                  </div>
+                )}
               </section>
             </details>
             {selectedItem && (
