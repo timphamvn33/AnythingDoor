@@ -11,10 +11,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import PageWrapper from '@/components/layout/PageWrapper';
 import Logo from '@/components/shared/Logo';
 import { toast, Toaster } from 'sonner';
+import { useState } from 'react';
 
 export default function SignUp() {
   const { signup } = useAuth();
   const navigate = useNavigate();
+  const [verificationSent, setVerificationSent] = useState(false);
 
   const {
     register,
@@ -27,7 +29,7 @@ export default function SignUp() {
   const onSubmit = async (data: SignupPayload) => {
     try {
       await signup(data);
-      navigate('/landing', { state: { toastMessage: 'Sign up successfully!' } });
+      setVerificationSent(true);
     } catch (err: any) {
       console.error('Signup failed', err);
       toast.error(err.message || 'Failed to Sign Up, Try Again!');
@@ -52,77 +54,93 @@ export default function SignUp() {
           </CardHeader>
 
           <CardContent className="space-y-6">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="flex items-center gap-2">
-                  <User className="w-4 h-4" /> Full Name
-                </Label>
-                <Input {...register('name')} id="name" placeholder="John Doe" />
-                {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
+            {verificationSent ? (
+              <div className="space-y-4 text-center" role="status">
+                <p>Check your email and follow the verification link to create your account.</p>
+                <p className="text-sm text-gray-400">
+                  The link expires after 5 minutes. If it expires, request another one.
+                </p>
+                <Button
+                  type="button"
+                  onClick={() => setVerificationSent(false)}
+                  className="w-full bg-white text-black hover:bg-gray-200"
+                >
+                  Edit details or request another link
+                </Button>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="email" className="flex items-center gap-2">
-                  <Mail className="w-4 h-4" /> Email
-                </Label>
-                <Input
-                  {...register('email')}
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                />
-                {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="password" className="flex items-center gap-2">
-                  <Lock className="w-4 h-4" /> Password
-                </Label>
-                <Input
-                  {...register('password')}
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                />
-                {errors.password && (
-                  <p className="text-red-500 text-sm">{errors.password.message}</p>
-                )}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="phone">Phone</Label>
-                <Input {...register('phone')} id="phone" placeholder="1234567890" />
-                {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="role">Role</Label>
-
-                <div className="flex flex-col gap-2">
-                  {['buyer', 'admin', 'driver', 'restaurant_owner'].map(role => (
-                    <label key={role} className="flex items-center gap-2 text-white">
-                      <input
-                        type="checkbox"
-                        value={role}
-                        {...register('role', { required: 'At least one role is required' })}
-                        className="accent-white"
-                      />
-                      {role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
-                    </label>
-                  ))}
+            ) : (
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="flex items-center gap-2">
+                    <User className="w-4 h-4" /> Full Name
+                  </Label>
+                  <Input {...register('name')} id="name" placeholder="John Doe" />
+                  {errors.name && <p className="text-red-500 text-sm">{errors.name.message}</p>}
                 </div>
 
-                {errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
-              </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="flex items-center gap-2">
+                    <Mail className="w-4 h-4" /> Email
+                  </Label>
+                  <Input
+                    {...register('email')}
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                  />
+                  {errors.email && <p className="text-red-500 text-sm">{errors.email.message}</p>}
+                </div>
 
-              <Button
-                disabled={isSubmitting}
-                type="submit"
-                className="w-full bg-white text-black hover:bg-gray-200"
-              >
-                {isSubmitting ? 'Creating...' : 'Sign Up'}
-              </Button>
-            </form>
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="flex items-center gap-2">
+                    <Lock className="w-4 h-4" /> Password
+                  </Label>
+                  <Input
+                    {...register('password')}
+                    id="password"
+                    type="password"
+                    placeholder="••••••••"
+                  />
+                  {errors.password && (
+                    <p className="text-red-500 text-sm">{errors.password.message}</p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="phone">Phone</Label>
+                  <Input {...register('phone')} id="phone" placeholder="1234567890" />
+                  {errors.phone && <p className="text-red-500 text-sm">{errors.phone.message}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="role">Role</Label>
+
+                  <div className="flex flex-col gap-2">
+                    {['buyer', 'admin', 'driver', 'restaurant_owner'].map(role => (
+                      <label key={role} className="flex items-center gap-2 text-white">
+                        <input
+                          type="checkbox"
+                          value={role}
+                          {...register('role', { required: 'At least one role is required' })}
+                          className="accent-white"
+                        />
+                        {role.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}
+                      </label>
+                    ))}
+                  </div>
+
+                  {errors.role && <p className="text-red-500 text-sm">{errors.role.message}</p>}
+                </div>
+
+                <Button
+                  disabled={isSubmitting}
+                  type="submit"
+                  className="w-full bg-white text-black hover:bg-gray-200"
+                >
+                  {isSubmitting ? 'Sending...' : 'Send verification email'}
+                </Button>
+              </form>
+            )}
 
             <p className="text-sm text-center text-gray-400">
               Already have an account?{' '}

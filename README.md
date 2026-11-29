@@ -79,6 +79,13 @@ npm run start:dev
 
 The backend runs at `http://localhost:3000`. Keep this terminal open.
 
+New accounts require email verification before they are created. Configure `FRONTEND_URL`,
+`SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM` in the
+backend environment (see `backend/.env.example`). Verification links expire after five
+minutes; sign up again to request another link. Existing accounts can sign in as before.
+The verification page asks for the signup password before creating the account, so an
+unsolicited email cannot create an account merely by being opened.
+
 ### 5. Start the frontend
 
 Open a **third PowerShell terminal** in the repository root:

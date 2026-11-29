@@ -24,6 +24,11 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
  */
 export type PasswordResetToken = $Result.DefaultSelection<Prisma.$PasswordResetTokenPayload>
 /**
+ * Model PendingSignup
+ * 
+ */
+export type PendingSignup = $Result.DefaultSelection<Prisma.$PendingSignupPayload>
+/**
  * Model Restaurant
  * 
  */
@@ -449,6 +454,16 @@ export class PrismaClient<
     * ```
     */
   get passwordResetToken(): Prisma.PasswordResetTokenDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.pendingSignup`: Exposes CRUD operations for the **PendingSignup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PendingSignups
+    * const pendingSignups = await prisma.pendingSignup.findMany()
+    * ```
+    */
+  get pendingSignup(): Prisma.PendingSignupDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.restaurant`: Exposes CRUD operations for the **Restaurant** model.
@@ -1091,6 +1106,7 @@ export namespace Prisma {
   export const ModelName: {
     User: 'User',
     PasswordResetToken: 'PasswordResetToken',
+    PendingSignup: 'PendingSignup',
     Restaurant: 'Restaurant',
     RestaurantHours: 'RestaurantHours',
     RestaurantHoursException: 'RestaurantHoursException',
@@ -1129,7 +1145,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "passwordResetToken" | "restaurant" | "restaurantHours" | "restaurantHoursException" | "discoveredRestaurant" | "googlePlacesMonthlyUsage" | "menuItem" | "order" | "orderItem" | "orderStatusHistory" | "address" | "payment" | "expense" | "supply" | "employee" | "workShift" | "shiftBreak" | "leaveRequest" | "payrollAccount" | "payrollRecord" | "delivery"
+      modelProps: "user" | "passwordResetToken" | "pendingSignup" | "restaurant" | "restaurantHours" | "restaurantHoursException" | "discoveredRestaurant" | "googlePlacesMonthlyUsage" | "menuItem" | "order" | "orderItem" | "orderStatusHistory" | "address" | "payment" | "expense" | "supply" | "employee" | "workShift" | "shiftBreak" | "leaveRequest" | "payrollAccount" | "payrollRecord" | "delivery"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1278,6 +1294,80 @@ export namespace Prisma {
           count: {
             args: Prisma.PasswordResetTokenCountArgs<ExtArgs>
             result: $Utils.Optional<PasswordResetTokenCountAggregateOutputType> | number
+          }
+        }
+      }
+      PendingSignup: {
+        payload: Prisma.$PendingSignupPayload<ExtArgs>
+        fields: Prisma.PendingSignupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PendingSignupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PendingSignupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          findFirst: {
+            args: Prisma.PendingSignupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PendingSignupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          findMany: {
+            args: Prisma.PendingSignupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>[]
+          }
+          create: {
+            args: Prisma.PendingSignupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          createMany: {
+            args: Prisma.PendingSignupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PendingSignupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>[]
+          }
+          delete: {
+            args: Prisma.PendingSignupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          update: {
+            args: Prisma.PendingSignupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          deleteMany: {
+            args: Prisma.PendingSignupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PendingSignupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PendingSignupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>[]
+          }
+          upsert: {
+            args: Prisma.PendingSignupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PendingSignupPayload>
+          }
+          aggregate: {
+            args: Prisma.PendingSignupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePendingSignup>
+          }
+          groupBy: {
+            args: Prisma.PendingSignupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PendingSignupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PendingSignupCountArgs<ExtArgs>
+            result: $Utils.Optional<PendingSignupCountAggregateOutputType> | number
           }
         }
       }
@@ -2847,6 +2937,7 @@ export namespace Prisma {
   export type GlobalOmitConfig = {
     user?: UserOmit
     passwordResetToken?: PasswordResetTokenOmit
+    pendingSignup?: PendingSignupOmit
     restaurant?: RestaurantOmit
     restaurantHours?: RestaurantHoursOmit
     restaurantHoursException?: RestaurantHoursExceptionOmit
@@ -5758,6 +5849,1023 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PasswordResetTokenInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PendingSignup
+   */
+
+  export type AggregatePendingSignup = {
+    _count: PendingSignupCountAggregateOutputType | null
+    _min: PendingSignupMinAggregateOutputType | null
+    _max: PendingSignupMaxAggregateOutputType | null
+  }
+
+  export type PendingSignupMinAggregateOutputType = {
+    email: string | null
+    name: string | null
+    password: string | null
+    phone: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+  }
+
+  export type PendingSignupMaxAggregateOutputType = {
+    email: string | null
+    name: string | null
+    password: string | null
+    phone: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+  }
+
+  export type PendingSignupCountAggregateOutputType = {
+    email: number
+    name: number
+    password: number
+    phone: number
+    role: number
+    tokenHash: number
+    expiresAt: number
+    _all: number
+  }
+
+
+  export type PendingSignupMinAggregateInputType = {
+    email?: true
+    name?: true
+    password?: true
+    phone?: true
+    tokenHash?: true
+    expiresAt?: true
+  }
+
+  export type PendingSignupMaxAggregateInputType = {
+    email?: true
+    name?: true
+    password?: true
+    phone?: true
+    tokenHash?: true
+    expiresAt?: true
+  }
+
+  export type PendingSignupCountAggregateInputType = {
+    email?: true
+    name?: true
+    password?: true
+    phone?: true
+    role?: true
+    tokenHash?: true
+    expiresAt?: true
+    _all?: true
+  }
+
+  export type PendingSignupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PendingSignup to aggregate.
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PendingSignups to fetch.
+     */
+    orderBy?: PendingSignupOrderByWithRelationInput | PendingSignupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PendingSignupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PendingSignups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PendingSignups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PendingSignups
+    **/
+    _count?: true | PendingSignupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PendingSignupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PendingSignupMaxAggregateInputType
+  }
+
+  export type GetPendingSignupAggregateType<T extends PendingSignupAggregateArgs> = {
+        [P in keyof T & keyof AggregatePendingSignup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePendingSignup[P]>
+      : GetScalarType<T[P], AggregatePendingSignup[P]>
+  }
+
+
+
+
+  export type PendingSignupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PendingSignupWhereInput
+    orderBy?: PendingSignupOrderByWithAggregationInput | PendingSignupOrderByWithAggregationInput[]
+    by: PendingSignupScalarFieldEnum[] | PendingSignupScalarFieldEnum
+    having?: PendingSignupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PendingSignupCountAggregateInputType | true
+    _min?: PendingSignupMinAggregateInputType
+    _max?: PendingSignupMaxAggregateInputType
+  }
+
+  export type PendingSignupGroupByOutputType = {
+    email: string
+    name: string
+    password: string
+    phone: string
+    role: $Enums.Role[]
+    tokenHash: string
+    expiresAt: Date
+    _count: PendingSignupCountAggregateOutputType | null
+    _min: PendingSignupMinAggregateOutputType | null
+    _max: PendingSignupMaxAggregateOutputType | null
+  }
+
+  type GetPendingSignupGroupByPayload<T extends PendingSignupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PendingSignupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PendingSignupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PendingSignupGroupByOutputType[P]>
+            : GetScalarType<T[P], PendingSignupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PendingSignupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    name?: boolean
+    password?: boolean
+    phone?: boolean
+    role?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["pendingSignup"]>
+
+  export type PendingSignupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    name?: boolean
+    password?: boolean
+    phone?: boolean
+    role?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["pendingSignup"]>
+
+  export type PendingSignupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    email?: boolean
+    name?: boolean
+    password?: boolean
+    phone?: boolean
+    role?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["pendingSignup"]>
+
+  export type PendingSignupSelectScalar = {
+    email?: boolean
+    name?: boolean
+    password?: boolean
+    phone?: boolean
+    role?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+  }
+
+  export type PendingSignupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"email" | "name" | "password" | "phone" | "role" | "tokenHash" | "expiresAt", ExtArgs["result"]["pendingSignup"]>
+
+  export type $PendingSignupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PendingSignup"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      email: string
+      name: string
+      password: string
+      phone: string
+      role: $Enums.Role[]
+      tokenHash: string
+      expiresAt: Date
+    }, ExtArgs["result"]["pendingSignup"]>
+    composites: {}
+  }
+
+  type PendingSignupGetPayload<S extends boolean | null | undefined | PendingSignupDefaultArgs> = $Result.GetResult<Prisma.$PendingSignupPayload, S>
+
+  type PendingSignupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PendingSignupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PendingSignupCountAggregateInputType | true
+    }
+
+  export interface PendingSignupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PendingSignup'], meta: { name: 'PendingSignup' } }
+    /**
+     * Find zero or one PendingSignup that matches the filter.
+     * @param {PendingSignupFindUniqueArgs} args - Arguments to find a PendingSignup
+     * @example
+     * // Get one PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PendingSignupFindUniqueArgs>(args: SelectSubset<T, PendingSignupFindUniqueArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PendingSignup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PendingSignupFindUniqueOrThrowArgs} args - Arguments to find a PendingSignup
+     * @example
+     * // Get one PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PendingSignupFindUniqueOrThrowArgs>(args: SelectSubset<T, PendingSignupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PendingSignup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupFindFirstArgs} args - Arguments to find a PendingSignup
+     * @example
+     * // Get one PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PendingSignupFindFirstArgs>(args?: SelectSubset<T, PendingSignupFindFirstArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PendingSignup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupFindFirstOrThrowArgs} args - Arguments to find a PendingSignup
+     * @example
+     * // Get one PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PendingSignupFindFirstOrThrowArgs>(args?: SelectSubset<T, PendingSignupFindFirstOrThrowArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PendingSignups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PendingSignups
+     * const pendingSignups = await prisma.pendingSignup.findMany()
+     * 
+     * // Get first 10 PendingSignups
+     * const pendingSignups = await prisma.pendingSignup.findMany({ take: 10 })
+     * 
+     * // Only select the `email`
+     * const pendingSignupWithEmailOnly = await prisma.pendingSignup.findMany({ select: { email: true } })
+     * 
+     */
+    findMany<T extends PendingSignupFindManyArgs>(args?: SelectSubset<T, PendingSignupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PendingSignup.
+     * @param {PendingSignupCreateArgs} args - Arguments to create a PendingSignup.
+     * @example
+     * // Create one PendingSignup
+     * const PendingSignup = await prisma.pendingSignup.create({
+     *   data: {
+     *     // ... data to create a PendingSignup
+     *   }
+     * })
+     * 
+     */
+    create<T extends PendingSignupCreateArgs>(args: SelectSubset<T, PendingSignupCreateArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PendingSignups.
+     * @param {PendingSignupCreateManyArgs} args - Arguments to create many PendingSignups.
+     * @example
+     * // Create many PendingSignups
+     * const pendingSignup = await prisma.pendingSignup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PendingSignupCreateManyArgs>(args?: SelectSubset<T, PendingSignupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PendingSignups and returns the data saved in the database.
+     * @param {PendingSignupCreateManyAndReturnArgs} args - Arguments to create many PendingSignups.
+     * @example
+     * // Create many PendingSignups
+     * const pendingSignup = await prisma.pendingSignup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PendingSignups and only return the `email`
+     * const pendingSignupWithEmailOnly = await prisma.pendingSignup.createManyAndReturn({
+     *   select: { email: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PendingSignupCreateManyAndReturnArgs>(args?: SelectSubset<T, PendingSignupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PendingSignup.
+     * @param {PendingSignupDeleteArgs} args - Arguments to delete one PendingSignup.
+     * @example
+     * // Delete one PendingSignup
+     * const PendingSignup = await prisma.pendingSignup.delete({
+     *   where: {
+     *     // ... filter to delete one PendingSignup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PendingSignupDeleteArgs>(args: SelectSubset<T, PendingSignupDeleteArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PendingSignup.
+     * @param {PendingSignupUpdateArgs} args - Arguments to update one PendingSignup.
+     * @example
+     * // Update one PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PendingSignupUpdateArgs>(args: SelectSubset<T, PendingSignupUpdateArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PendingSignups.
+     * @param {PendingSignupDeleteManyArgs} args - Arguments to filter PendingSignups to delete.
+     * @example
+     * // Delete a few PendingSignups
+     * const { count } = await prisma.pendingSignup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PendingSignupDeleteManyArgs>(args?: SelectSubset<T, PendingSignupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PendingSignups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PendingSignups
+     * const pendingSignup = await prisma.pendingSignup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PendingSignupUpdateManyArgs>(args: SelectSubset<T, PendingSignupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PendingSignups and returns the data updated in the database.
+     * @param {PendingSignupUpdateManyAndReturnArgs} args - Arguments to update many PendingSignups.
+     * @example
+     * // Update many PendingSignups
+     * const pendingSignup = await prisma.pendingSignup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PendingSignups and only return the `email`
+     * const pendingSignupWithEmailOnly = await prisma.pendingSignup.updateManyAndReturn({
+     *   select: { email: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PendingSignupUpdateManyAndReturnArgs>(args: SelectSubset<T, PendingSignupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PendingSignup.
+     * @param {PendingSignupUpsertArgs} args - Arguments to update or create a PendingSignup.
+     * @example
+     * // Update or create a PendingSignup
+     * const pendingSignup = await prisma.pendingSignup.upsert({
+     *   create: {
+     *     // ... data to create a PendingSignup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PendingSignup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PendingSignupUpsertArgs>(args: SelectSubset<T, PendingSignupUpsertArgs<ExtArgs>>): Prisma__PendingSignupClient<$Result.GetResult<Prisma.$PendingSignupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PendingSignups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupCountArgs} args - Arguments to filter PendingSignups to count.
+     * @example
+     * // Count the number of PendingSignups
+     * const count = await prisma.pendingSignup.count({
+     *   where: {
+     *     // ... the filter for the PendingSignups we want to count
+     *   }
+     * })
+    **/
+    count<T extends PendingSignupCountArgs>(
+      args?: Subset<T, PendingSignupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PendingSignupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PendingSignup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PendingSignupAggregateArgs>(args: Subset<T, PendingSignupAggregateArgs>): Prisma.PrismaPromise<GetPendingSignupAggregateType<T>>
+
+    /**
+     * Group by PendingSignup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PendingSignupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PendingSignupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PendingSignupGroupByArgs['orderBy'] }
+        : { orderBy?: PendingSignupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PendingSignupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPendingSignupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PendingSignup model
+   */
+  readonly fields: PendingSignupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PendingSignup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PendingSignupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PendingSignup model
+   */
+  interface PendingSignupFieldRefs {
+    readonly email: FieldRef<"PendingSignup", 'String'>
+    readonly name: FieldRef<"PendingSignup", 'String'>
+    readonly password: FieldRef<"PendingSignup", 'String'>
+    readonly phone: FieldRef<"PendingSignup", 'String'>
+    readonly role: FieldRef<"PendingSignup", 'Role[]'>
+    readonly tokenHash: FieldRef<"PendingSignup", 'String'>
+    readonly expiresAt: FieldRef<"PendingSignup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PendingSignup findUnique
+   */
+  export type PendingSignupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter, which PendingSignup to fetch.
+     */
+    where: PendingSignupWhereUniqueInput
+  }
+
+  /**
+   * PendingSignup findUniqueOrThrow
+   */
+  export type PendingSignupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter, which PendingSignup to fetch.
+     */
+    where: PendingSignupWhereUniqueInput
+  }
+
+  /**
+   * PendingSignup findFirst
+   */
+  export type PendingSignupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter, which PendingSignup to fetch.
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PendingSignups to fetch.
+     */
+    orderBy?: PendingSignupOrderByWithRelationInput | PendingSignupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PendingSignups.
+     */
+    cursor?: PendingSignupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PendingSignups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PendingSignups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PendingSignups.
+     */
+    distinct?: PendingSignupScalarFieldEnum | PendingSignupScalarFieldEnum[]
+  }
+
+  /**
+   * PendingSignup findFirstOrThrow
+   */
+  export type PendingSignupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter, which PendingSignup to fetch.
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PendingSignups to fetch.
+     */
+    orderBy?: PendingSignupOrderByWithRelationInput | PendingSignupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PendingSignups.
+     */
+    cursor?: PendingSignupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PendingSignups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PendingSignups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PendingSignups.
+     */
+    distinct?: PendingSignupScalarFieldEnum | PendingSignupScalarFieldEnum[]
+  }
+
+  /**
+   * PendingSignup findMany
+   */
+  export type PendingSignupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter, which PendingSignups to fetch.
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PendingSignups to fetch.
+     */
+    orderBy?: PendingSignupOrderByWithRelationInput | PendingSignupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PendingSignups.
+     */
+    cursor?: PendingSignupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PendingSignups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PendingSignups.
+     */
+    skip?: number
+    distinct?: PendingSignupScalarFieldEnum | PendingSignupScalarFieldEnum[]
+  }
+
+  /**
+   * PendingSignup create
+   */
+  export type PendingSignupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * The data needed to create a PendingSignup.
+     */
+    data: XOR<PendingSignupCreateInput, PendingSignupUncheckedCreateInput>
+  }
+
+  /**
+   * PendingSignup createMany
+   */
+  export type PendingSignupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PendingSignups.
+     */
+    data: PendingSignupCreateManyInput | PendingSignupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PendingSignup createManyAndReturn
+   */
+  export type PendingSignupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * The data used to create many PendingSignups.
+     */
+    data: PendingSignupCreateManyInput | PendingSignupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PendingSignup update
+   */
+  export type PendingSignupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * The data needed to update a PendingSignup.
+     */
+    data: XOR<PendingSignupUpdateInput, PendingSignupUncheckedUpdateInput>
+    /**
+     * Choose, which PendingSignup to update.
+     */
+    where: PendingSignupWhereUniqueInput
+  }
+
+  /**
+   * PendingSignup updateMany
+   */
+  export type PendingSignupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PendingSignups.
+     */
+    data: XOR<PendingSignupUpdateManyMutationInput, PendingSignupUncheckedUpdateManyInput>
+    /**
+     * Filter which PendingSignups to update
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * Limit how many PendingSignups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PendingSignup updateManyAndReturn
+   */
+  export type PendingSignupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * The data used to update PendingSignups.
+     */
+    data: XOR<PendingSignupUpdateManyMutationInput, PendingSignupUncheckedUpdateManyInput>
+    /**
+     * Filter which PendingSignups to update
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * Limit how many PendingSignups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PendingSignup upsert
+   */
+  export type PendingSignupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * The filter to search for the PendingSignup to update in case it exists.
+     */
+    where: PendingSignupWhereUniqueInput
+    /**
+     * In case the PendingSignup found by the `where` argument doesn't exist, create a new PendingSignup with this data.
+     */
+    create: XOR<PendingSignupCreateInput, PendingSignupUncheckedCreateInput>
+    /**
+     * In case the PendingSignup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PendingSignupUpdateInput, PendingSignupUncheckedUpdateInput>
+  }
+
+  /**
+   * PendingSignup delete
+   */
+  export type PendingSignupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
+    /**
+     * Filter which PendingSignup to delete.
+     */
+    where: PendingSignupWhereUniqueInput
+  }
+
+  /**
+   * PendingSignup deleteMany
+   */
+  export type PendingSignupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PendingSignups to delete
+     */
+    where?: PendingSignupWhereInput
+    /**
+     * Limit how many PendingSignups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PendingSignup without action
+   */
+  export type PendingSignupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PendingSignup
+     */
+    select?: PendingSignupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PendingSignup
+     */
+    omit?: PendingSignupOmit<ExtArgs> | null
   }
 
 
@@ -28708,6 +29816,19 @@ export namespace Prisma {
   export type PasswordResetTokenScalarFieldEnum = (typeof PasswordResetTokenScalarFieldEnum)[keyof typeof PasswordResetTokenScalarFieldEnum]
 
 
+  export const PendingSignupScalarFieldEnum: {
+    email: 'email',
+    name: 'name',
+    password: 'password',
+    phone: 'phone',
+    role: 'role',
+    tokenHash: 'tokenHash',
+    expiresAt: 'expiresAt'
+  };
+
+  export type PendingSignupScalarFieldEnum = (typeof PendingSignupScalarFieldEnum)[keyof typeof PendingSignupScalarFieldEnum]
+
+
   export const RestaurantScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -29433,6 +30554,68 @@ export namespace Prisma {
     tokenHash?: StringWithAggregatesFilter<"PasswordResetToken"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"PasswordResetToken"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"PasswordResetToken"> | Date | string
+  }
+
+  export type PendingSignupWhereInput = {
+    AND?: PendingSignupWhereInput | PendingSignupWhereInput[]
+    OR?: PendingSignupWhereInput[]
+    NOT?: PendingSignupWhereInput | PendingSignupWhereInput[]
+    email?: StringFilter<"PendingSignup"> | string
+    name?: StringFilter<"PendingSignup"> | string
+    password?: StringFilter<"PendingSignup"> | string
+    phone?: StringFilter<"PendingSignup"> | string
+    role?: EnumRoleNullableListFilter<"PendingSignup">
+    tokenHash?: StringFilter<"PendingSignup"> | string
+    expiresAt?: DateTimeFilter<"PendingSignup"> | Date | string
+  }
+
+  export type PendingSignupOrderByWithRelationInput = {
+    email?: SortOrder
+    name?: SortOrder
+    password?: SortOrder
+    phone?: SortOrder
+    role?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type PendingSignupWhereUniqueInput = Prisma.AtLeast<{
+    email?: string
+    tokenHash?: string
+    AND?: PendingSignupWhereInput | PendingSignupWhereInput[]
+    OR?: PendingSignupWhereInput[]
+    NOT?: PendingSignupWhereInput | PendingSignupWhereInput[]
+    name?: StringFilter<"PendingSignup"> | string
+    password?: StringFilter<"PendingSignup"> | string
+    phone?: StringFilter<"PendingSignup"> | string
+    role?: EnumRoleNullableListFilter<"PendingSignup">
+    expiresAt?: DateTimeFilter<"PendingSignup"> | Date | string
+  }, "email" | "tokenHash">
+
+  export type PendingSignupOrderByWithAggregationInput = {
+    email?: SortOrder
+    name?: SortOrder
+    password?: SortOrder
+    phone?: SortOrder
+    role?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    _count?: PendingSignupCountOrderByAggregateInput
+    _max?: PendingSignupMaxOrderByAggregateInput
+    _min?: PendingSignupMinOrderByAggregateInput
+  }
+
+  export type PendingSignupScalarWhereWithAggregatesInput = {
+    AND?: PendingSignupScalarWhereWithAggregatesInput | PendingSignupScalarWhereWithAggregatesInput[]
+    OR?: PendingSignupScalarWhereWithAggregatesInput[]
+    NOT?: PendingSignupScalarWhereWithAggregatesInput | PendingSignupScalarWhereWithAggregatesInput[]
+    email?: StringWithAggregatesFilter<"PendingSignup"> | string
+    name?: StringWithAggregatesFilter<"PendingSignup"> | string
+    password?: StringWithAggregatesFilter<"PendingSignup"> | string
+    phone?: StringWithAggregatesFilter<"PendingSignup"> | string
+    role?: EnumRoleNullableListFilter<"PendingSignup">
+    tokenHash?: StringWithAggregatesFilter<"PendingSignup"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"PendingSignup"> | Date | string
   }
 
   export type RestaurantWhereInput = {
@@ -31114,6 +32297,76 @@ export namespace Prisma {
     tokenHash?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PendingSignupCreateInput = {
+    email: string
+    name: string
+    password: string
+    phone: string
+    role?: PendingSignupCreateroleInput | $Enums.Role[]
+    tokenHash: string
+    expiresAt: Date | string
+  }
+
+  export type PendingSignupUncheckedCreateInput = {
+    email: string
+    name: string
+    password: string
+    phone: string
+    role?: PendingSignupCreateroleInput | $Enums.Role[]
+    tokenHash: string
+    expiresAt: Date | string
+  }
+
+  export type PendingSignupUpdateInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    role?: PendingSignupUpdateroleInput | $Enums.Role[]
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PendingSignupUncheckedUpdateInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    role?: PendingSignupUpdateroleInput | $Enums.Role[]
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PendingSignupCreateManyInput = {
+    email: string
+    name: string
+    password: string
+    phone: string
+    role?: PendingSignupCreateroleInput | $Enums.Role[]
+    tokenHash: string
+    expiresAt: Date | string
+  }
+
+  export type PendingSignupUpdateManyMutationInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    role?: PendingSignupUpdateroleInput | $Enums.Role[]
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PendingSignupUncheckedUpdateManyInput = {
+    email?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    password?: StringFieldUpdateOperationsInput | string
+    phone?: StringFieldUpdateOperationsInput | string
+    role?: PendingSignupUpdateroleInput | $Enums.Role[]
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type RestaurantCreateInput = {
@@ -32938,6 +34191,34 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type PendingSignupCountOrderByAggregateInput = {
+    email?: SortOrder
+    name?: SortOrder
+    password?: SortOrder
+    phone?: SortOrder
+    role?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type PendingSignupMaxOrderByAggregateInput = {
+    email?: SortOrder
+    name?: SortOrder
+    password?: SortOrder
+    phone?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type PendingSignupMinOrderByAggregateInput = {
+    email?: SortOrder
+    name?: SortOrder
+    password?: SortOrder
+    phone?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+  }
+
   export type DateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -34513,6 +35794,15 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutPasswordResetTokensInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPasswordResetTokensInput, UserUpdateWithoutPasswordResetTokensInput>, UserUncheckedUpdateWithoutPasswordResetTokensInput>
+  }
+
+  export type PendingSignupCreateroleInput = {
+    set: $Enums.Role[]
+  }
+
+  export type PendingSignupUpdateroleInput = {
+    set?: $Enums.Role[]
+    push?: $Enums.Role | $Enums.Role[]
   }
 
   export type RestaurantCreatecategoryInput = {

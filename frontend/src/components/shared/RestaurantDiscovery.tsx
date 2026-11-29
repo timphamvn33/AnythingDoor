@@ -102,10 +102,10 @@ export default function RestaurantDiscovery({
           localStorage.setItem(CENTER_KEY, JSON.stringify(centers));
           setRestaurants(result.restaurants);
           setStatus(
-            `${result.cached ? 'Showing a recent cached search. ' : ''}${
+            `${result.cached ? 'Showing a recent search. ' : ''}${
               result.limited
                 ? 'The provider limited this search to 500 mapped places; try a smaller distance for more complete results.'
-                : 'Showing mapped restaurants and previously saved listings. Coverage may be incomplete.'
+                : ''
             }`,
           );
         }
@@ -233,8 +233,11 @@ export default function RestaurantDiscovery({
         </Button>
       </form>
       <p className="text-sm text-gray-600">
-        Distance defaults to 5 miles. Changing the 1–25 mile radius automatically refreshes the last
-        search and may contact the live providers.
+        Distance defaults to 5 miles. Discover Nearby Restaurants searches for restaurants based on
+        distance and input location rather than selecting a specific restaurant.
+        <p className="text-sm text-gray-600">
+          To select a restaurant and browse its menu items, use Search SousLab Menus below.
+        </p>
       </p>
       {loading && (
         <LoadingCards

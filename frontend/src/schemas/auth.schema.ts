@@ -8,12 +8,17 @@ export const loginSchema = z.object({
 export const roleEnum = z.enum(['buyer', 'admin', 'driver', 'restaurant_owner']);
 
 export const signupSchema = loginSchema.extend({
+  password: loginSchema.shape.password.max(20, {
+    message: 'Password must be at most 20 characters',
+  }),
   name: z.string().min(1, { message: 'Name is required' }),
   phone: z
     .string()
     .min(10, { message: 'Phone number is too short' })
     .max(15, { message: 'Phone number is too long' }),
-  role: z.array(roleEnum, { required_error: 'At least one role is required' }),
+  role: z
+    .array(roleEnum, { required_error: 'At least one role is required' })
+    .min(1, 'At least one role is required'),
 });
 
 export const fullUserUpdateSchema = z.object({

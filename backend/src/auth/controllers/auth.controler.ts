@@ -28,6 +28,12 @@ export class AuthController {
     return this.authService.signup(signupDto);
   }
 
+  @Public()
+  @Post('verify-email')
+  async verifyEmail(@Body() body: { token?: string; password?: string }) {
+    return this.authService.verifySignup(body?.token, body?.password);
+  }
+
   @UseGuards(JwtAuthGuard)
   @Post('logout')
   async logout() {

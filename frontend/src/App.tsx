@@ -5,6 +5,7 @@ import SignIn from './pages/SignIn';
 import SignUp from './pages/SignUp';
 import ForgotPassword from './pages/ForgotPassword';
 import ResetPassword from './pages/ResetPassword';
+import VerifyEmail from './pages/VerifyEmail';
 import LandingPage from './pages/Landing';
 import StorePage from './pages/Store';
 import Profile from './pages/Profile';
@@ -28,6 +29,7 @@ function AnimatedRoutes() {
         <Route path="/sign-up" element={<SignUp />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/landing" element={<LandingPage />} />
         <Route path="/landing/my-work" element={<MyWorkPage />} />

@@ -60,8 +60,11 @@ export class UserService {
   }
 
   async findByEmail(email: string) {
-    return this.prisma.user.findUnique({
-      where: { email },
+    const trimmed = email.trim();
+    const exact = await this.prisma.user.findUnique({ where: { email: trimmed } });
+    if (exact) return exact;
+    return this.prisma.user.findFirst({
+      where: { email: { equals: trimmed, mode: 'insensitive' } },
     });
   }
 

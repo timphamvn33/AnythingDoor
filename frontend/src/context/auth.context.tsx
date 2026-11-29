@@ -10,7 +10,7 @@ import { startSessionRefresh } from '@/services/auto-logout';
 interface AuthContextType {
   user: User | null;
   login: (credentials: LogininPayload) => Promise<User>;
-  signup: (data: SignupPayload) => Promise<User>;
+  signup: (data: SignupPayload) => Promise<string>;
   logout: () => Promise<void>;
   setUser: (user: User | null) => void;
   updateUser: (data: UpdateUserData) => Promise<User>;
@@ -47,10 +47,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signup = async (data: SignupPayload) => {
-    const userData = await authService.signup(data);
-    setUser(userData);
-    localStorage.setItem('user', JSON.stringify(userData)); // Save session
-    return userData;
+    return authService.signup(data);
   };
 
   const logout = async () => {

@@ -145,6 +145,16 @@ exports.Prisma.PasswordResetTokenScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PendingSignupScalarFieldEnum = {
+  email: 'email',
+  name: 'name',
+  password: 'password',
+  phone: 'phone',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt'
+};
+
 exports.Prisma.RestaurantScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -471,6 +481,7 @@ exports.DeliverStatus = exports.$Enums.DeliverStatus = {
 exports.Prisma.ModelName = {
   User: 'User',
   PasswordResetToken: 'PasswordResetToken',
+  PendingSignup: 'PendingSignup',
   Restaurant: 'Restaurant',
   RestaurantHours: 'RestaurantHours',
   RestaurantHoursException: 'RestaurantHoursException',

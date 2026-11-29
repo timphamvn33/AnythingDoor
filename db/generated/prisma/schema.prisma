@@ -144,6 +144,16 @@ model PasswordResetToken {
   @@index([userId])
 }
 
+model PendingSignup {
+  email     String   @id
+  name      String
+  password  String
+  phone     String
+  role      Role[]
+  tokenHash String   @unique
+  expiresAt DateTime
+}
+
 model Restaurant {
   id              String                     @id @default(uuid())
   name            String

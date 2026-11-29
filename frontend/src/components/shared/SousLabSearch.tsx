@@ -115,16 +115,7 @@ export default function SousLabSearch({
       </h2>
       <SousLabUsage />
       <p className="text-sm text-gray-600">
-        Search by exact ZIP or ZIP+4 and select the location. A five-digit ZIP may not find listings
-        stored with ZIP+4. SousLab listings are separate from the mapped restaurants above. Data is
-        refreshed weekly and may be incomplete or outdated. Prices and availability are not
-        guaranteed; options and modifiers are not supported. Items go to a sample cart only, not to
-        the restaurant.
-      </p>
-      <p className="text-sm text-gray-600">
-        The category tabs and filter box apply to loaded restaurants by name, reported cuisine, or
-        address, not menu items. Listings without cuisine information appear only under All;
-        more matches may be on later pages.
+        Allow you to search nearby restaurants and browse their menu items to place an order.
       </p>
       <form
         className="flex flex-wrap gap-2"
@@ -166,9 +157,6 @@ export default function SousLabSearch({
       )}
       {restaurants.length > 0 && (
         <div>
-          <p className="mb-2 text-sm text-gray-600">
-            Coverage may be incomplete. Loading results and menus uses your SousLab record quota.
-          </p>
           <ul className="space-y-2">
             {visible.map((restaurant, index) => (
               <li
