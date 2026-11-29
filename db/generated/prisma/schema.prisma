@@ -75,6 +75,12 @@ enum LeaveType {
   sick
 }
 
+enum EmployeeOffReason {
+  on_leave
+  sick_leave
+  not_notified
+}
+
 enum LeaveStatus {
   pending
   approved
@@ -327,18 +333,25 @@ model Supply {
 }
 
 model Employee {
-  id              String           @id @default(uuid())
+  id              String             @id @default(uuid())
   restaurantId    String
   userId          String?
   name            String
   email           String
   payType         PayType
-  payRate         Decimal          @db.Decimal(12, 2)
-  isActive        Boolean          @default(true)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
-  restaurant      Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
-  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  payRate         Decimal            @db.Decimal(12, 2)
+  isActive        Boolean            @default(true)
+  birthday        DateTime?          @db.Date
+  position        String             @default("waiter")
+  shiftDays       Weekday[]
+  shiftStart      String?
+  shiftEnd        String?
+  isWorking       Boolean            @default(false)
+  offReason       EmployeeOffReason?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  restaurant      Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Restrict)
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   shifts          WorkShift[]
   leaveRequests   LeaveRequest[]
   payrollRecords  PayrollRecord[]

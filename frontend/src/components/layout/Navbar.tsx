@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, MessageCircle, ShoppingCart, Store } from 'lucide-react';
+import { MapPin, Menu, MessageCircle, ShoppingCart, Store, User, Users, Briefcase } from 'lucide-react';
+import { getMyWork } from '@/services/employee.service';
 import { useAuth } from '@/context/auth.context';
 import { cn } from '@/lib/utils';
 import UserAvatar from '../shared/UserAvtDefault';
@@ -9,15 +10,33 @@ import { getDemoCart } from '@/data/demo-restaurants';
 import { getCurrentLocation, LOCATION_UPDATED_EVENT } from '@/services/location.service';
 import { useEffect, useState } from 'react';
 import OrderBell, { GetOrdersButton } from './OrderBell';
+import { useOwnerOrders } from '@/context/owner-orders.context';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 
 export default function Navbar() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { cartCount } = useCart();
+  const { pendingCount } = useOwnerOrders();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [demoCartCount, setDemoCartCount] = useState(() =>
     getDemoCart().reduce((count, cartItem) => count + cartItem.quantity, 0),
   );
   const [currentLocation, setCurrentLocationState] = useState(() => getCurrentLocation());
+  const [isEmployee, setIsEmployee] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setIsEmployee(false);
+    if (user?.id) {
+      getMyWork()
+        .then(list => active && setIsEmployee(list.length > 0))
+        .catch(() => undefined);
+    }
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     const updateDemoCartCount = () => {
@@ -26,6 +45,26 @@ export default function Navbar() {
     window.addEventListener('demo-cart-updated', updateDemoCartCount);
     return () => window.removeEventListener('demo-cart-updated', updateDemoCartCount);
   }, []);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 640px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobileMenuOpen(false);
+    };
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
+  }, []);
+
+  const navigateFromMobile = (path: string) => {
+    setMobileMenuOpen(false);
+    navigate(path);
+  };
+  const totalCartCount = cartCount + demoCartCount;
+  const menuLabel = [
+    'Open navigation menu',
+    pendingCount > 0 ? `${pendingCount} pending ${pendingCount === 1 ? 'order' : 'orders'}` : '',
+    totalCartCount > 0 ? `${totalCartCount} cart ${totalCartCount === 1 ? 'item' : 'items'}` : '',
+  ].filter(Boolean).join(', ');
 
   useEffect(() => {
     const updateLocation = () => setCurrentLocationState(getCurrentLocation());
@@ -51,16 +90,15 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-gray-400/80 border-b shadow-sm">
       <div className="container mx-auto px-3 sm:px-4 py-2 sm:py-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2 relative">
-        {/* Responsive Logo Position */}
         <div
-          className="text-xl sm:text-2xl lg:text-3xl font-semibold shrink-0 lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2 cursor-pointer"
+          className="text-xl sm:text-2xl lg:text-3xl font-semibold shrink-0 cursor-pointer"
           onClick={() => navigate(user ? '/landing' : '/')}
         >
           AnythingDoor
         </div>
 
         {/* Right Side Buttons / Icons */}
-        <div className="flex gap-2 sm:gap-4 items-center ml-auto">
+        <div className="hidden sm:flex gap-2 sm:gap-4 items-center ml-auto">
           {!user ? (
             <>
               {locationBadge}
@@ -85,6 +123,9 @@ export default function Navbar() {
                     <Button variant="outline" onClick={() => navigate('/landing/stores/owner')}>
                       <Store className="w-4 h-4 lg:mr-2" /> <span className="hidden lg:inline">My Restaurant</span>
                     </Button>
+                    <Button variant="outline" onClick={() => navigate(`/landing/store/employees/${user.id}`)}>
+                      <Users className="w-4 h-4 lg:mr-2" /> <span className="hidden lg:inline">Employees</span>
+                    </Button>
                     <GetOrdersButton onClick={() => navigate('/landing/orders')} />
                     <Button variant="outline" onClick={() => navigate('/chat?mode=owner')}>
                       <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Business AI</span>
@@ -94,6 +135,11 @@ export default function Navbar() {
                 {!user?.role.includes('restaurant_owner') && (
                   <Button variant="outline" onClick={() => navigate('/chat?mode=buyer')}>
                     <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Chat</span>
+                  </Button>
+                )}
+                {isEmployee && (
+                  <Button variant="outline" onClick={() => navigate('/landing/my-work')}>
+                    <Briefcase className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">My Work</span>
                   </Button>
                 )}
 
@@ -129,6 +175,78 @@ export default function Navbar() {
             </>
           )}
         </div>
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <SheetTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="relative ml-auto sm:hidden"
+              aria-label={menuLabel}
+            >
+              <Menu />
+              {(pendingCount > 0 || totalCartCount > 0) && (
+                <span aria-hidden="true" className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-destructive" />
+              )}
+            </Button>
+          </SheetTrigger>
+          <SheetContent className="w-80 max-w-[90vw] overflow-y-auto" aria-describedby={undefined}>
+            <SheetHeader>
+              <SheetTitle>Navigation</SheetTitle>
+            </SheetHeader>
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-3 px-4 pb-4">
+              {user?.role.includes('restaurant_owner') ? (
+                <>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/landing/stores/owner')}>
+                    <Store /> My Restaurant
+                  </Button>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile(`/landing/store/employees/${user.id}`)}>
+                    <Users /> Employees
+                  </Button>
+                  <GetOrdersButton mobile onClick={() => navigateFromMobile('/landing/orders')} />
+                  <OrderBell mobile />
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/chat?mode=owner')}>
+                    <MessageCircle /> Business AI
+                  </Button>
+                </>
+              ) : (
+                <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/chat?mode=buyer')}>
+                  <MessageCircle /> Chat
+                </Button>
+              )}
+              {isEmployee && (
+                <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/landing/my-work')}>
+                  <Briefcase /> My Work
+                </Button>
+              )}
+              {currentLocation && (
+                <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/')}>
+                  <MapPin /> <span className="truncate">{currentLocation}</span>
+                </Button>
+              )}
+              {!user ? (
+                <>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/sign-in')}>Sign In</Button>
+                  <Button className="justify-start" onClick={() => navigateFromMobile('/sign-up')}>Sign Up</Button>
+                  {demoCartCount > 0 && (
+                    <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/landing/cart')}>
+                      <ShoppingCart /> Cart ({demoCartCount})
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/landing/cart')}>
+                    <ShoppingCart /> Cart{totalCartCount > 0 && ` (${totalCartCount})`}
+                  </Button>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/profile')}>
+                    <User /> Profile
+                  </Button>
+                </>
+              )}
+            </nav>
+          </SheetContent>
+        </Sheet>
       </div>
     </header>
   );

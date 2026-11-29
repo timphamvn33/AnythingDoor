@@ -207,6 +207,15 @@ export const LeaveType: {
 export type LeaveType = (typeof LeaveType)[keyof typeof LeaveType]
 
 
+export const EmployeeOffReason: {
+  on_leave: 'on_leave',
+  sick_leave: 'sick_leave',
+  not_notified: 'not_notified'
+};
+
+export type EmployeeOffReason = (typeof EmployeeOffReason)[keyof typeof EmployeeOffReason]
+
+
 export const LeaveStatus: {
   pending: 'pending',
   approved: 'approved',
@@ -275,6 +284,10 @@ export const PayType: typeof $Enums.PayType
 export type LeaveType = $Enums.LeaveType
 
 export const LeaveType: typeof $Enums.LeaveType
+
+export type EmployeeOffReason = $Enums.EmployeeOffReason
+
+export const EmployeeOffReason: typeof $Enums.EmployeeOffReason
 
 export type LeaveStatus = $Enums.LeaveStatus
 
@@ -20725,6 +20738,12 @@ export namespace Prisma {
     payType: $Enums.PayType | null
     payRate: Decimal | null
     isActive: boolean | null
+    birthday: Date | null
+    position: string | null
+    shiftStart: string | null
+    shiftEnd: string | null
+    isWorking: boolean | null
+    offReason: $Enums.EmployeeOffReason | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20738,6 +20757,12 @@ export namespace Prisma {
     payType: $Enums.PayType | null
     payRate: Decimal | null
     isActive: boolean | null
+    birthday: Date | null
+    position: string | null
+    shiftStart: string | null
+    shiftEnd: string | null
+    isWorking: boolean | null
+    offReason: $Enums.EmployeeOffReason | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -20751,6 +20776,13 @@ export namespace Prisma {
     payType: number
     payRate: number
     isActive: number
+    birthday: number
+    position: number
+    shiftDays: number
+    shiftStart: number
+    shiftEnd: number
+    isWorking: number
+    offReason: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -20774,6 +20806,12 @@ export namespace Prisma {
     payType?: true
     payRate?: true
     isActive?: true
+    birthday?: true
+    position?: true
+    shiftStart?: true
+    shiftEnd?: true
+    isWorking?: true
+    offReason?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20787,6 +20825,12 @@ export namespace Prisma {
     payType?: true
     payRate?: true
     isActive?: true
+    birthday?: true
+    position?: true
+    shiftStart?: true
+    shiftEnd?: true
+    isWorking?: true
+    offReason?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -20800,6 +20844,13 @@ export namespace Prisma {
     payType?: true
     payRate?: true
     isActive?: true
+    birthday?: true
+    position?: true
+    shiftDays?: true
+    shiftStart?: true
+    shiftEnd?: true
+    isWorking?: true
+    offReason?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -20900,6 +20951,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal
     isActive: boolean
+    birthday: Date | null
+    position: string
+    shiftDays: $Enums.Weekday[]
+    shiftStart: string | null
+    shiftEnd: string | null
+    isWorking: boolean
+    offReason: $Enums.EmployeeOffReason | null
     createdAt: Date
     updatedAt: Date
     _count: EmployeeCountAggregateOutputType | null
@@ -20932,6 +20990,13 @@ export namespace Prisma {
     payType?: boolean
     payRate?: boolean
     isActive?: boolean
+    birthday?: boolean
+    position?: boolean
+    shiftDays?: boolean
+    shiftStart?: boolean
+    shiftEnd?: boolean
+    isWorking?: boolean
+    offReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     restaurant?: boolean | RestaurantDefaultArgs<ExtArgs>
@@ -20952,6 +21017,13 @@ export namespace Prisma {
     payType?: boolean
     payRate?: boolean
     isActive?: boolean
+    birthday?: boolean
+    position?: boolean
+    shiftDays?: boolean
+    shiftStart?: boolean
+    shiftEnd?: boolean
+    isWorking?: boolean
+    offReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     restaurant?: boolean | RestaurantDefaultArgs<ExtArgs>
@@ -20967,6 +21039,13 @@ export namespace Prisma {
     payType?: boolean
     payRate?: boolean
     isActive?: boolean
+    birthday?: boolean
+    position?: boolean
+    shiftDays?: boolean
+    shiftStart?: boolean
+    shiftEnd?: boolean
+    isWorking?: boolean
+    offReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     restaurant?: boolean | RestaurantDefaultArgs<ExtArgs>
@@ -20982,11 +21061,18 @@ export namespace Prisma {
     payType?: boolean
     payRate?: boolean
     isActive?: boolean
+    birthday?: boolean
+    position?: boolean
+    shiftDays?: boolean
+    shiftStart?: boolean
+    shiftEnd?: boolean
+    isWorking?: boolean
+    offReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type EmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "restaurantId" | "userId" | "name" | "email" | "payType" | "payRate" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
+  export type EmployeeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "restaurantId" | "userId" | "name" | "email" | "payType" | "payRate" | "isActive" | "birthday" | "position" | "shiftDays" | "shiftStart" | "shiftEnd" | "isWorking" | "offReason" | "createdAt" | "updatedAt", ExtArgs["result"]["employee"]>
   export type EmployeeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     restaurant?: boolean | RestaurantDefaultArgs<ExtArgs>
     user?: boolean | Employee$userArgs<ExtArgs>
@@ -21024,6 +21110,13 @@ export namespace Prisma {
       payType: $Enums.PayType
       payRate: Prisma.Decimal
       isActive: boolean
+      birthday: Date | null
+      position: string
+      shiftDays: $Enums.Weekday[]
+      shiftStart: string | null
+      shiftEnd: string | null
+      isWorking: boolean
+      offReason: $Enums.EmployeeOffReason | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["employee"]>
@@ -21463,6 +21556,13 @@ export namespace Prisma {
     readonly payType: FieldRef<"Employee", 'PayType'>
     readonly payRate: FieldRef<"Employee", 'Decimal'>
     readonly isActive: FieldRef<"Employee", 'Boolean'>
+    readonly birthday: FieldRef<"Employee", 'DateTime'>
+    readonly position: FieldRef<"Employee", 'String'>
+    readonly shiftDays: FieldRef<"Employee", 'Weekday[]'>
+    readonly shiftStart: FieldRef<"Employee", 'String'>
+    readonly shiftEnd: FieldRef<"Employee", 'String'>
+    readonly isWorking: FieldRef<"Employee", 'Boolean'>
+    readonly offReason: FieldRef<"Employee", 'EmployeeOffReason'>
     readonly createdAt: FieldRef<"Employee", 'DateTime'>
     readonly updatedAt: FieldRef<"Employee", 'DateTime'>
   }
@@ -28795,6 +28895,13 @@ export namespace Prisma {
     payType: 'payType',
     payRate: 'payRate',
     isActive: 'isActive',
+    birthday: 'birthday',
+    position: 'position',
+    shiftDays: 'shiftDays',
+    shiftStart: 'shiftStart',
+    shiftEnd: 'shiftEnd',
+    isWorking: 'isWorking',
+    offReason: 'offReason',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -29079,6 +29186,20 @@ export namespace Prisma {
    * Reference to a field of type 'PayType[]'
    */
   export type ListEnumPayTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PayType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'EmployeeOffReason'
+   */
+  export type EnumEmployeeOffReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeOffReason'>
+    
+
+
+  /**
+   * Reference to a field of type 'EmployeeOffReason[]'
+   */
+  export type ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EmployeeOffReason[]'>
     
 
 
@@ -30283,6 +30404,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFilter<"Employee"> | $Enums.PayType
     payRate?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
     isActive?: BoolFilter<"Employee"> | boolean
+    birthday?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    position?: StringFilter<"Employee"> | string
+    shiftDays?: EnumWeekdayNullableListFilter<"Employee">
+    shiftStart?: StringNullableFilter<"Employee"> | string | null
+    shiftEnd?: StringNullableFilter<"Employee"> | string | null
+    isWorking?: BoolFilter<"Employee"> | boolean
+    offReason?: EnumEmployeeOffReasonNullableFilter<"Employee"> | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
     restaurant?: XOR<RestaurantScalarRelationFilter, RestaurantWhereInput>
@@ -30302,6 +30430,13 @@ export namespace Prisma {
     payType?: SortOrder
     payRate?: SortOrder
     isActive?: SortOrder
+    birthday?: SortOrderInput | SortOrder
+    position?: SortOrder
+    shiftDays?: SortOrder
+    shiftStart?: SortOrderInput | SortOrder
+    shiftEnd?: SortOrderInput | SortOrder
+    isWorking?: SortOrder
+    offReason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     restaurant?: RestaurantOrderByWithRelationInput
@@ -30325,6 +30460,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFilter<"Employee"> | $Enums.PayType
     payRate?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
     isActive?: BoolFilter<"Employee"> | boolean
+    birthday?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    position?: StringFilter<"Employee"> | string
+    shiftDays?: EnumWeekdayNullableListFilter<"Employee">
+    shiftStart?: StringNullableFilter<"Employee"> | string | null
+    shiftEnd?: StringNullableFilter<"Employee"> | string | null
+    isWorking?: BoolFilter<"Employee"> | boolean
+    offReason?: EnumEmployeeOffReasonNullableFilter<"Employee"> | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
     restaurant?: XOR<RestaurantScalarRelationFilter, RestaurantWhereInput>
@@ -30344,6 +30486,13 @@ export namespace Prisma {
     payType?: SortOrder
     payRate?: SortOrder
     isActive?: SortOrder
+    birthday?: SortOrderInput | SortOrder
+    position?: SortOrder
+    shiftDays?: SortOrder
+    shiftStart?: SortOrderInput | SortOrder
+    shiftEnd?: SortOrderInput | SortOrder
+    isWorking?: SortOrder
+    offReason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: EmployeeCountOrderByAggregateInput
@@ -30365,6 +30514,13 @@ export namespace Prisma {
     payType?: EnumPayTypeWithAggregatesFilter<"Employee"> | $Enums.PayType
     payRate?: DecimalWithAggregatesFilter<"Employee"> | Decimal | DecimalJsLike | number | string
     isActive?: BoolWithAggregatesFilter<"Employee"> | boolean
+    birthday?: DateTimeNullableWithAggregatesFilter<"Employee"> | Date | string | null
+    position?: StringWithAggregatesFilter<"Employee"> | string
+    shiftDays?: EnumWeekdayNullableListFilter<"Employee">
+    shiftStart?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    shiftEnd?: StringNullableWithAggregatesFilter<"Employee"> | string | null
+    isWorking?: BoolWithAggregatesFilter<"Employee"> | boolean
+    offReason?: EnumEmployeeOffReasonNullableWithAggregatesFilter<"Employee"> | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
   }
@@ -31980,6 +32136,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -31999,6 +32162,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -32014,6 +32184,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -32033,6 +32210,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -32050,6 +32234,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -32061,6 +32252,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -32074,6 +32272,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -33560,6 +33765,21 @@ export namespace Prisma {
     not?: NestedEnumPayTypeFilter<$PrismaModel> | $Enums.PayType
   }
 
+  export type EnumWeekdayNullableListFilter<$PrismaModel = never> = {
+    equals?: $Enums.Weekday[] | ListEnumWeekdayFieldRefInput<$PrismaModel> | null
+    has?: $Enums.Weekday | EnumWeekdayFieldRefInput<$PrismaModel> | null
+    hasEvery?: $Enums.Weekday[] | ListEnumWeekdayFieldRefInput<$PrismaModel>
+    hasSome?: $Enums.Weekday[] | ListEnumWeekdayFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type EnumEmployeeOffReasonNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeOffReason | EnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel> | $Enums.EmployeeOffReason | null
+  }
+
   export type WorkShiftListRelationFilter = {
     every?: WorkShiftWhereInput
     some?: WorkShiftWhereInput
@@ -33614,6 +33834,13 @@ export namespace Prisma {
     payType?: SortOrder
     payRate?: SortOrder
     isActive?: SortOrder
+    birthday?: SortOrder
+    position?: SortOrder
+    shiftDays?: SortOrder
+    shiftStart?: SortOrder
+    shiftEnd?: SortOrder
+    isWorking?: SortOrder
+    offReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -33631,6 +33858,12 @@ export namespace Prisma {
     payType?: SortOrder
     payRate?: SortOrder
     isActive?: SortOrder
+    birthday?: SortOrder
+    position?: SortOrder
+    shiftStart?: SortOrder
+    shiftEnd?: SortOrder
+    isWorking?: SortOrder
+    offReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -33644,6 +33877,12 @@ export namespace Prisma {
     payType?: SortOrder
     payRate?: SortOrder
     isActive?: SortOrder
+    birthday?: SortOrder
+    position?: SortOrder
+    shiftStart?: SortOrder
+    shiftEnd?: SortOrder
+    isWorking?: SortOrder
+    offReason?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -33660,6 +33899,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPayTypeFilter<$PrismaModel>
     _max?: NestedEnumPayTypeFilter<$PrismaModel>
+  }
+
+  export type EnumEmployeeOffReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeOffReason | EnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumEmployeeOffReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeOffReason | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel>
+    _max?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel>
   }
 
   export type EmployeeScalarRelationFilter = {
@@ -35163,6 +35412,10 @@ export namespace Prisma {
     update?: XOR<XOR<RestaurantUpdateToOneWithWhereWithoutSuppliesInput, RestaurantUpdateWithoutSuppliesInput>, RestaurantUncheckedUpdateWithoutSuppliesInput>
   }
 
+  export type EmployeeCreateshiftDaysInput = {
+    set: $Enums.Weekday[]
+  }
+
   export type RestaurantCreateNestedOneWithoutEmployeesInput = {
     create?: XOR<RestaurantCreateWithoutEmployeesInput, RestaurantUncheckedCreateWithoutEmployeesInput>
     connectOrCreate?: RestaurantCreateOrConnectWithoutEmployeesInput
@@ -35233,6 +35486,15 @@ export namespace Prisma {
 
   export type EnumPayTypeFieldUpdateOperationsInput = {
     set?: $Enums.PayType
+  }
+
+  export type EmployeeUpdateshiftDaysInput = {
+    set?: $Enums.Weekday[]
+    push?: $Enums.Weekday | $Enums.Weekday[]
+  }
+
+  export type NullableEnumEmployeeOffReasonFieldUpdateOperationsInput = {
+    set?: $Enums.EmployeeOffReason | null
   }
 
   export type RestaurantUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -35859,6 +36121,13 @@ export namespace Prisma {
     not?: NestedEnumPayTypeFilter<$PrismaModel> | $Enums.PayType
   }
 
+  export type NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeOffReason | EnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel> | $Enums.EmployeeOffReason | null
+  }
+
   export type NestedEnumPayTypeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.PayType | EnumPayTypeFieldRefInput<$PrismaModel>
     in?: $Enums.PayType[] | ListEnumPayTypeFieldRefInput<$PrismaModel>
@@ -35867,6 +36136,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPayTypeFilter<$PrismaModel>
     _max?: NestedEnumPayTypeFilter<$PrismaModel>
+  }
+
+  export type NestedEnumEmployeeOffReasonNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.EmployeeOffReason | EnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    in?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.EmployeeOffReason[] | ListEnumEmployeeOffReasonFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumEmployeeOffReasonNullableWithAggregatesFilter<$PrismaModel> | $Enums.EmployeeOffReason | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel>
+    _max?: NestedEnumEmployeeOffReasonNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumLeaveTypeFilter<$PrismaModel = never> = {
@@ -36124,6 +36403,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -36141,6 +36427,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -36364,6 +36657,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFilter<"Employee"> | $Enums.PayType
     payRate?: DecimalFilter<"Employee"> | Decimal | DecimalJsLike | number | string
     isActive?: BoolFilter<"Employee"> | boolean
+    birthday?: DateTimeNullableFilter<"Employee"> | Date | string | null
+    position?: StringFilter<"Employee"> | string
+    shiftDays?: EnumWeekdayNullableListFilter<"Employee">
+    shiftStart?: StringNullableFilter<"Employee"> | string | null
+    shiftEnd?: StringNullableFilter<"Employee"> | string | null
+    isWorking?: BoolFilter<"Employee"> | boolean
+    offReason?: EnumEmployeeOffReasonNullableFilter<"Employee"> | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFilter<"Employee"> | Date | string
     updatedAt?: DateTimeFilter<"Employee"> | Date | string
   }
@@ -36786,6 +37086,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     user?: UserCreateNestedOneWithoutEmploymentInput
@@ -36803,6 +37110,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -39276,6 +39590,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -39294,6 +39615,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     leaveRequests?: LeaveRequestUncheckedCreateNestedManyWithoutEmployeeInput
@@ -39346,6 +39674,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -39364,6 +39699,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     leaveRequests?: LeaveRequestUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -39448,6 +39790,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -39466,6 +39815,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -39496,6 +39852,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -39514,6 +39877,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -39528,6 +39898,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -39546,6 +39923,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -39576,6 +39960,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -39594,6 +39985,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -39608,6 +40006,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     restaurant: RestaurantCreateNestedOneWithoutEmployeesInput
@@ -39626,6 +40031,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
     shifts?: WorkShiftUncheckedCreateNestedManyWithoutEmployeeInput
@@ -39656,6 +40068,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -39674,6 +40093,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -39926,6 +40352,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -40127,6 +40560,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     restaurant?: RestaurantUpdateOneRequiredWithoutEmployeesNestedInput
@@ -40144,6 +40584,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -40160,6 +40607,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -40258,6 +40712,13 @@ export namespace Prisma {
     payType: $Enums.PayType
     payRate: Decimal | DecimalJsLike | number | string
     isActive?: boolean
+    birthday?: Date | string | null
+    position?: string
+    shiftDays?: EmployeeCreateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: string | null
+    shiftEnd?: string | null
+    isWorking?: boolean
+    offReason?: $Enums.EmployeeOffReason | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -40472,6 +40933,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutEmploymentNestedInput
@@ -40489,6 +40957,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     shifts?: WorkShiftUncheckedUpdateManyWithoutEmployeeNestedInput
@@ -40505,6 +40980,13 @@ export namespace Prisma {
     payType?: EnumPayTypeFieldUpdateOperationsInput | $Enums.PayType
     payRate?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    birthday?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    position?: StringFieldUpdateOperationsInput | string
+    shiftDays?: EmployeeUpdateshiftDaysInput | $Enums.Weekday[]
+    shiftStart?: NullableStringFieldUpdateOperationsInput | string | null
+    shiftEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    isWorking?: BoolFieldUpdateOperationsInput | boolean
+    offReason?: NullableEnumEmployeeOffReasonFieldUpdateOperationsInput | $Enums.EmployeeOffReason | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

@@ -293,6 +293,13 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   payType: 'payType',
   payRate: 'payRate',
   isActive: 'isActive',
+  birthday: 'birthday',
+  position: 'position',
+  shiftDays: 'shiftDays',
+  shiftStart: 'shiftStart',
+  shiftEnd: 'shiftEnd',
+  isWorking: 'isWorking',
+  offReason: 'offReason',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -427,6 +434,12 @@ exports.ExpenseCategory = exports.$Enums.ExpenseCategory = {
 exports.PayType = exports.$Enums.PayType = {
   hourly: 'hourly',
   salary: 'salary'
+};
+
+exports.EmployeeOffReason = exports.$Enums.EmployeeOffReason = {
+  on_leave: 'on_leave',
+  sick_leave: 'sick_leave',
+  not_notified: 'not_notified'
 };
 
 exports.LeaveType = exports.$Enums.LeaveType = {

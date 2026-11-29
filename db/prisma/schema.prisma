@@ -75,6 +75,12 @@ enum LeaveType {
   sick
 }
 
+enum EmployeeOffReason {
+  on_leave
+  sick_leave
+  not_notified
+}
+
 enum LeaveStatus {
   pending
   approved
@@ -335,6 +341,13 @@ model Employee {
   payType         PayType
   payRate         Decimal          @db.Decimal(12, 2)
   isActive        Boolean          @default(true)
+  birthday        DateTime?        @db.Date
+  position        String           @default("waiter")
+  shiftDays       Weekday[]
+  shiftStart      String?
+  shiftEnd        String?
+  isWorking       Boolean          @default(false)
+  offReason       EmployeeOffReason?
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
   restaurant      Restaurant       @relation(fields: [restaurantId], references: [id], onDelete: Restrict)

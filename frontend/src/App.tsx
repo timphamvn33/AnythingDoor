@@ -9,6 +9,8 @@ import LandingPage from './pages/Landing';
 import StorePage from './pages/Store';
 import Profile from './pages/Profile';
 import Stores from './pages/Stores';
+import EmployeesPage from './pages/Employees';
+import MyWorkPage from './pages/MyWork';
 import { Toaster } from 'sonner';
 import CartPage from './pages/Cart';
 import Chatbot from './pages/Chatbot';
@@ -28,6 +30,8 @@ function AnimatedRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/landing" element={<LandingPage />} />
+        <Route path="/landing/my-work" element={<MyWorkPage />} />
+        <Route path="/landing/store/employees/:id" element={<EmployeesPage />} />
         <Route path="/landing/store/:storeId" element={<StorePage />} />
         <Route path="/landing/souslab/:restaurantId" element={<SousLabRestaurantPage />} />
         <Route path="/landing/stores/owner" element={<Stores />} />

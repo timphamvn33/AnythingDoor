@@ -28,6 +28,7 @@ import { DiscoveryModule } from '@src/discovery/discovery.module';
 import { SousLabModule } from '@src/souslab/souslab.module';
 import { PlacePhotosModule } from '@src/place-photos/place-photos.module';
 import { RestaurantOrdersModule } from '@src/restaurant-orders/restaurant-orders.module';
+import { EmployeeModule } from '@src/employees/employee.module';
 import { DecimalResponseInterceptor } from '@src/prisma/decimal-response.interceptor';
 
 @Module({
@@ -46,6 +47,7 @@ import { DecimalResponseInterceptor } from '@src/prisma/decimal-response.interce
     DiscoveryModule,
     SousLabModule,
     PlacePhotosModule,
+    EmployeeModule,
   ],
   controllers: [
     AppController,
