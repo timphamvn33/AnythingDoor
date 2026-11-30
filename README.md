@@ -180,8 +180,6 @@ Open another terminal at the repository root:
 ```powershell
 Set-Location backend
 npm install
-$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/anythingdoor?schema=public"
-$env:DATABASE_URL_UNPOOLED = $env:DATABASE_URL
 npm run start:dev
 ```
 
