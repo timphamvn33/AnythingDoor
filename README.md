@@ -74,7 +74,6 @@ Open a **second PowerShell terminal** in the repository root:
 ```powershell
 cd backend
 npm install
-$env:DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/anythingdoor?schema=public"
 npm run start:dev
 ```
 
