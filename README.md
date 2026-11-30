@@ -78,6 +78,19 @@ operations are checked by API guards and service-level ownership rules.
 
 ```mermaid
 erDiagram
+    USER {
+        String id PK
+        Role_array role "buyer, admin, driver, restaurant_owner"
+    }
+    RESTAURANT {
+        String id PK
+        String ownerId FK "optional"
+    }
+    EMPLOYEE {
+        String id PK
+        String restaurantId FK
+        String userId FK "optional"
+    }
     USER o|--o{ RESTAURANT : owns
     RESTAURANT o|--o{ MENU_ITEM : offers
     USER ||--o{ ORDER : places
@@ -92,9 +105,23 @@ erDiagram
     EMPLOYEE ||--o{ LEAVE_REQUEST : requests
 ```
 
-The Prisma schema is the source for the relational model and its migrations. Users can hold
-multiple roles; a restaurant can be assigned to an owner; menu items, orders, employees, and delivery
-records are related to their corresponding domain records.
+The Prisma schema is the source for the relational model and its migrations. A user can hold multiple
+roles. `restaurant_owner` and `admin` are user roles, not separate tables; an employee is a
+restaurant-specific record, not a user role, and may optionally be linked to a user.
+
+The following diagram shows management permissions, not additional database relationships:
+
+```mermaid
+flowchart LR
+    Owner["User: restaurant_owner"] -->|owns and manages| OwnRestaurant["Owned restaurant"]
+    OwnRestaurant -->|employs| OwnEmployee["Employee records"]
+    Admin["User: admin"] -->|manages across restaurants| Restaurants["Restaurants and menus"]
+    Admin -->|manages across restaurants| Employees["Employee records"]
+    Admin -->|creates| Accounts["Owner and driver accounts"]
+```
+
+Owners manage employees at their own restaurants. Admin employee views omit private pay and personal
+information. No direct admin-to-owner or admin-to-employee relationship is stored in the schema.
 
 ## Features
 
