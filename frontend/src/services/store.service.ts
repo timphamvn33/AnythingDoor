@@ -6,12 +6,15 @@ export const createStore = async (data: StorePayload) => {
   return api.post(STORE_ENDPOINTS.CREATE_STORE, data);
 };
 
-export const getStores = async (ownerId: string) => {
+export const getStores = async (ownerId: string, isAdmin = false) => {
   try {
-    const res = api.get(`${STORE_ENDPOINTS.GET_STORES}/${ownerId}`);
+    const res = await api.get(
+      isAdmin ? 'restaurant/admin/all' : `${STORE_ENDPOINTS.GET_STORES}/${ownerId}`,
+    );
     return res;
   } catch (error: any) {
-    console.log('unable to get the stores: ', error);
+    const message = error.response?.data?.message || 'Unable to load restaurants.';
+    throw new Error(message);
   }
 };
 

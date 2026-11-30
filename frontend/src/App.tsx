@@ -17,6 +17,8 @@ import CartPage from './pages/Cart';
 import Chatbot from './pages/Chatbot';
 import SousLabRestaurantPage from './pages/SousLabRestaurant';
 import OwnerOrdersPage from './pages/OwnerOrders';
+import AdminAccounts from './pages/AdminAccounts';
+import AdminEmployees from './pages/AdminEmployees';
 
 function AnimatedRoutes() {
   const location = useLocation();
@@ -38,6 +40,8 @@ function AnimatedRoutes() {
         <Route path="/landing/souslab/:restaurantId" element={<SousLabRestaurantPage />} />
         <Route path="/landing/stores/owner" element={<Stores />} />
         <Route path="/landing/orders" element={<OwnerOrdersPage />} />
+        <Route path="/landing/admin/accounts" element={<AdminAccounts />} />
+        <Route path="/landing/admin/employees" element={<AdminEmployees />} />
         <Route path="/landing/cart" element={<CartPage />} />
         <Route path="/chat" element={<Chatbot />} />
       </Routes>

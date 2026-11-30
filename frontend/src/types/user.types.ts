@@ -5,7 +5,7 @@ export interface User {
   email: string;
   phone: string;
   name?: string;
-  role: UserRole;
+  role: UserRole[];
   address: string | null;
   city: string | null;
   state: string | null;

@@ -148,12 +148,14 @@ export default function StorePage() {
     setStore(undefined);
     setItems([]);
     fetchStoreandItems(storeId ?? '');
+    const admin = user?.role.includes('admin') ?? false;
     const owner =
-      !getDemoRestaurant(storeId ?? '') && (user?.role.includes('restaurant_owner') ?? false);
-    const buyer = user?.role.includes('buyer') ?? false;
+      !getDemoRestaurant(storeId ?? '') &&
+      (admin || (user?.role.includes('restaurant_owner') ?? false));
+    const buyer = admin || (user?.role.includes('buyer') ?? false);
     setIsOwner(owner);
     setisBuyer(buyer);
-    setIsViewBy(!buyer && owner);
+    setIsViewBy(owner);
   }, [user?.id, storeId]);
 
   const fetchStoreandItems = async (storeId: string) => {
@@ -616,7 +618,7 @@ export default function StorePage() {
                         className="w-40 mt-2"
                         onClick={() => navigate('/landing/stores/owner')}
                       >
-                        Your All Stores
+                        {user?.role.includes('admin') ? 'All restaurants' : 'Your All Stores'}
                       </Button>
                     </div>
                   )}

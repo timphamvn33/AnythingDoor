@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
-import { MapPin, Menu, MessageCircle, ShoppingCart, Store, User, Users, Briefcase } from 'lucide-react';
+import { MapPin, Menu, MessageCircle, ShoppingCart, Store, User, Users, Briefcase, Shield } from 'lucide-react';
 import { getMyWork } from '@/services/employee.service';
 import { useAuth } from '@/context/auth.context';
 import { cn } from '@/lib/utils';
@@ -12,6 +12,8 @@ import { useEffect, useState } from 'react';
 import OrderBell, { GetOrdersButton } from './OrderBell';
 import { useOwnerOrders } from '@/context/owner-orders.context';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -24,6 +26,22 @@ export default function Navbar() {
   );
   const [currentLocation, setCurrentLocationState] = useState(() => getCurrentLocation());
   const [isEmployee, setIsEmployee] = useState(false);
+  const [accountsDialogOpen, setAccountsDialogOpen] = useState(false);
+  const [accountCount, setAccountCount] = useState('1');
+  const isAdmin = user?.role.includes('admin') ?? false;
+  const canManageStores = isAdmin || (user?.role.includes('restaurant_owner') ?? false);
+  const validAccountCount = Number.isInteger(Number(accountCount)) && Number(accountCount) >= 1 && Number(accountCount) <= 50;
+
+  const openAccountsPage = () => {
+    const count = Number(accountCount);
+    if (!Number.isInteger(count) || count < 1 || count > 50) return;
+    setAccountsDialogOpen(false);
+    navigate(`/landing/admin/accounts?count=${count}`);
+  };
+  const showAccountsDialog = () => {
+    setMobileMenuOpen(false);
+    setAccountsDialogOpen(true);
+  };
 
   useEffect(() => {
     let active = true;
@@ -117,24 +135,73 @@ export default function Navbar() {
             </>
           ) : (
             <>
+              <Dialog open={accountsDialogOpen} onOpenChange={setAccountsDialogOpen}>
+                <DialogContent>
+                  <DialogHeader><DialogTitle>Create accounts</DialogTitle></DialogHeader>
+                  <label className="block text-sm">
+                    Number of accounts (1–50)
+                    <Input
+                      aria-label="Number of accounts"
+                      type="number"
+                      min="1"
+                      max="50"
+                      value={accountCount}
+                      onChange={event => setAccountCount(event.target.value)}
+                    />
+                  </label>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setAccountsDialogOpen(false)}>Cancel</Button>
+                    <Button disabled={!validAccountCount} onClick={openAccountsPage}>Create</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               <div className="flex items-center gap-1 sm:gap-4">
-                {user?.role.includes('restaurant_owner') && (
+                {canManageStores && (
                   <>
                     <Button variant="outline" onClick={() => navigate('/landing/stores/owner')}>
-                      <Store className="w-4 h-4 lg:mr-2" /> <span className="hidden lg:inline">My Restaurant</span>
+                      <Store className="w-4 h-4 lg:mr-2" />
+                      <span className="hidden lg:inline">
+                        {isAdmin ? 'Manage restaurants' : 'My Restaurant'}
+                      </span>
                     </Button>
-                    <Button variant="outline" onClick={() => navigate(`/landing/store/employees/${user.id}`)}>
-                      <Users className="w-4 h-4 lg:mr-2" /> <span className="hidden lg:inline">Employees</span>
+                    <Button
+                      variant="outline"
+                      onClick={() =>
+                        navigate(
+                          isAdmin
+                            ? '/landing/admin/employees'
+                            : `/landing/store/employees/${user?.id ?? ''}`,
+                        )
+                      }
+                    >
+                      <Users className="w-4 h-4 lg:mr-2" />
+                      <span className="hidden lg:inline">Employees</span>
                     </Button>
-                    <GetOrdersButton onClick={() => navigate('/landing/orders')} />
-                    <Button variant="outline" onClick={() => navigate('/chat?mode=owner')}>
-                      <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Business AI</span>
-                    </Button>
+                    {!isAdmin && (
+                      <>
+                        <GetOrdersButton onClick={() => navigate('/landing/orders')} />
+                        <Button variant="outline" onClick={() => navigate('/chat?mode=owner')}>
+                          <MessageCircle className="h-4 w-4 lg:mr-2" />
+                          <span className="hidden lg:inline">Business AI</span>
+                        </Button>
+                      </>
+                    )}
                   </>
                 )}
-                {!user?.role.includes('restaurant_owner') && (
+                {(!user?.role.includes('restaurant_owner') || isAdmin) && (
                   <Button variant="outline" onClick={() => navigate('/chat?mode=buyer')}>
-                    <MessageCircle className="h-4 w-4 lg:mr-2" /> <span className="hidden lg:inline">Chat</span>
+                    <MessageCircle className="h-4 w-4 lg:mr-2" />
+                    <span className="hidden lg:inline">Chat</span>
+                  </Button>
+                )}
+                {isAdmin && (
+                  <Button
+                    aria-label="Create accounts"
+                    variant="outline"
+                    onClick={showAccountsDialog}
+                  >
+                    <Shield className="h-4 w-4 lg:mr-2" />
+                    <span className="hidden lg:inline">Create accounts</span>
                   </Button>
                 )}
                 {isEmployee && (
@@ -195,23 +262,33 @@ export default function Navbar() {
               <SheetTitle>Navigation</SheetTitle>
             </SheetHeader>
             <nav aria-label="Mobile navigation" className="flex flex-col gap-3 px-4 pb-4">
-              {user?.role.includes('restaurant_owner') ? (
+              {canManageStores ? (
                 <>
                   <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/landing/stores/owner')}>
-                    <Store /> My Restaurant
+                    <Store /> {isAdmin ? 'Manage restaurants' : 'My Restaurant'}
                   </Button>
-                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile(`/landing/store/employees/${user.id}`)}>
+                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile(isAdmin ? '/landing/admin/employees' : `/landing/store/employees/${user?.id ?? ''}`)}>
                     <Users /> Employees
                   </Button>
-                  <GetOrdersButton mobile onClick={() => navigateFromMobile('/landing/orders')} />
-                  <OrderBell mobile />
-                  <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/chat?mode=owner')}>
-                    <MessageCircle /> Business AI
-                  </Button>
+                  {!isAdmin && (
+                    <>
+                      <GetOrdersButton mobile onClick={() => navigateFromMobile('/landing/orders')} />
+                      <OrderBell mobile />
+                      <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/chat?mode=owner')}>
+                        <MessageCircle /> Business AI
+                      </Button>
+                    </>
+                  )}
                 </>
-              ) : (
+              ) : null}
+              {(!user?.role.includes('restaurant_owner') || isAdmin) && (
                 <Button variant="outline" className="justify-start" onClick={() => navigateFromMobile('/chat?mode=buyer')}>
                   <MessageCircle /> Chat
+                </Button>
+              )}
+              {isAdmin && (
+                <Button variant="outline" className="justify-start" onClick={showAccountsDialog}>
+                  <Shield /> Create accounts
                 </Button>
               )}
               {isEmployee && (

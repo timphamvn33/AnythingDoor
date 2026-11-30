@@ -116,7 +116,7 @@ export default function SignUp() {
                   <Label htmlFor="role">Role</Label>
 
                   <div className="flex flex-col gap-2">
-                    {['buyer', 'admin', 'driver', 'restaurant_owner'].map(role => (
+                    {['buyer', 'driver', 'restaurant_owner'].map(role => (
                       <label key={role} className="flex items-center gap-2 text-white">
                         <input
                           type="checkbox"

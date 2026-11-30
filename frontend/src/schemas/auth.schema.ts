@@ -5,7 +5,7 @@ export const loginSchema = z.object({
   password: z.string().min(6, { message: 'Password must be at least 6 chracters' }),
 });
 
-export const roleEnum = z.enum(['buyer', 'admin', 'driver', 'restaurant_owner']);
+export const roleEnum = z.enum(['buyer', 'driver', 'restaurant_owner']);
 
 export const signupSchema = loginSchema.extend({
   password: loginSchema.shape.password.max(20, {

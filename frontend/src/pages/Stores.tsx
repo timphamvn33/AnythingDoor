@@ -26,17 +26,18 @@ export default function Stores() {
   const [openStoreDialog, setOpenStoreDialog] = useState(false);
   const [stores, setStores] = useState<Store[]>([]);
   const { user } = useAuth();
+  const isAdmin = user?.role.includes('admin') ?? false;
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     void getStoresByOwnerId(user?.id ?? '');
-  }, [user?.id]);
+  }, [user?.id, isAdmin]);
 
   const getStoresByOwnerId = async (ownerId: string) => {
     if (ownerId) {
       setLoading(true);
       try {
-        const res = await getStores(ownerId);
+        const res = await getStores(ownerId, isAdmin);
         setStores(res?.data || []);
       } catch (error: any) {
         toast.error(error.message || 'unable to retrieve stores');
@@ -77,12 +78,16 @@ export default function Stores() {
 
       <main className="p-4 md:p-8 overflow-y-auto">
         <div className="text-center py-12">
-          <h1 className="text-3xl font-bold">Are you ready for your own store?</h1>
-          <p className="mt-3 text-lg text-gray-600">We can make your dream store come true.</p>
+          <h1 className="text-3xl font-bold">
+            {isAdmin ? 'Manage restaurants' : 'Are you ready for your own store?'}
+          </h1>
+          <p className="mt-3 text-lg text-gray-600">
+            {isAdmin ? 'Create and manage restaurants across the platform.' : 'We can make your dream store come true.'}
+          </p>
         </div>
         <div className="flex justify-center mb-6">
           <Button onClick={handleAddNewStore}>
-            <Plus className="w-4 h-4 mr-2" /> Add New Store
+            <Plus className="w-4 h-4 mr-2" /> {isAdmin ? 'Add restaurant' : 'Add New Store'}
           </Button>
         </div>
 
