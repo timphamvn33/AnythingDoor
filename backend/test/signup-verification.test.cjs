@@ -88,6 +88,12 @@ test('existing emails are rejected regardless of case and invalid inputs do not 
   assert.equal(state.links.length, 0);
 });
 
+test('public signup cannot grant admin privileges', async () => {
+  const { service, state } = setup();
+  await assert.rejects(service.signup({ ...signup, role: ['admin'] }), /valid signup details/);
+  assert.equal(state.links.length, 0);
+});
+
 test('mail delivery failures are reported without creating an account', async () => {
   const { service, state, mail } = setup();
   mail.sendSignupVerificationEmail = async () => { throw new Error('SMTP failed'); };

@@ -7,19 +7,20 @@ import type { UpdateMenuItemDto } from './dto/update-menu-item.dto';
 export class MenuItemService {
   constructor(private prisma: PrismaService) {}
 
-  async createMenuItem(data: CreateMenuItemDto) {
+  async createMenuItem(data: CreateMenuItemDto, ownerId: string, isAdmin = false) {
     if (!data.restaurantId?.trim()) {
       throw new BadRequestException('A restaurant ID is required to create a menu item');
     }
 
     const restaurant = await this.prisma.restaurant.findUnique({
       where: { id: data.restaurantId },
-      select: { id: true },
+      select: { id: true, ownerId: true },
     });
 
     if (!restaurant) {
       throw new NotFoundException(`Restaurant with ID ${data.restaurantId} not found`);
     }
+    if (!isAdmin && restaurant.ownerId !== ownerId) throw new NotFoundException('Store not found');
 
     return this.prisma.menuItem.create({
       data: {
@@ -36,7 +37,25 @@ export class MenuItemService {
     });
   }
 
-  async updateMenuItem(dto: UpdateMenuItemDto, id: string) {
+  async updateMenuItem(dto: UpdateMenuItemDto, id: string, ownerId: string, isAdmin = false) {
+    const item = await this.prisma.menuItem.findUnique({
+      where: { id },
+      select: { restaurant: { select: { ownerId: true } } },
+    });
+    if (!item || (!isAdmin && item.restaurant?.ownerId !== ownerId)) {
+      throw new NotFoundException('Menu item not found');
+    }
+    if (dto.restaurantId !== undefined) {
+      const target = dto.restaurantId
+        ? await this.prisma.restaurant.findUnique({
+            where: { id: dto.restaurantId },
+            select: { ownerId: true },
+          })
+        : null;
+      if (dto.restaurantId && (!target || (!isAdmin && target.ownerId !== ownerId))) {
+        throw new NotFoundException('Store not found');
+      }
+    }
     return this.prisma.menuItem.update({ where: { id }, data: dto });
   }
 
@@ -44,6 +63,7 @@ export class MenuItemService {
     storeId: string,
     ownerId: string,
     body: { section: string | null; title: string },
+    isAdmin = false,
   ) {
     if (
       !body ||
@@ -57,7 +77,9 @@ export class MenuItemService {
     if (title.toLowerCase() === 'menu items') {
       throw new BadRequestException('That table title is reserved');
     }
-    const restaurant = await this.prisma.restaurant.findFirst({ where: { id: storeId, ownerId } });
+    const restaurant = await this.prisma.restaurant.findFirst({
+      where: { id: storeId, ...(isAdmin ? {} : { ownerId }) },
+    });
     if (!restaurant) throw new NotFoundException('Store not found');
     const existing = await this.prisma.menuItem.findFirst({
       where: {
@@ -80,38 +102,49 @@ export class MenuItemService {
     return result;
   }
 
-  async deleteSection(storeId: string, ownerId: string, body: { section: string | null }) {
+  async deleteSection(
+    storeId: string,
+    ownerId: string,
+    body: { section: string | null },
+    isAdmin = false,
+  ) {
     if (!body || (body.section !== null && (typeof body.section !== 'string' || !body.section))) {
       throw new BadRequestException('A valid section is required');
     }
 
-    return this.prisma.$transaction(async tx => {
-      const restaurant = await tx.restaurant.findFirst({ where: { id: storeId, ownerId } });
-      if (!restaurant) throw new NotFoundException('Store not found');
-      const where = {
-        restaurantId: storeId,
-        ...(body.section === null
-          ? { OR: [{ menuSection: null }, { menuSection: '' }] }
-          : { menuSection: body.section }),
-      };
-      const items = await tx.menuItem.findMany({ where, select: { id: true, name: true } });
-      for (const item of items) {
-        await tx.orderItem.updateMany({
-          where: { menuItemId: item.id, itemName: null },
-          data: { itemName: item.name },
+    return this.prisma.$transaction(
+      async tx => {
+        const restaurant = await tx.restaurant.findFirst({
+          where: { id: storeId, ...(isAdmin ? {} : { ownerId }) },
         });
-      }
-      return tx.menuItem.deleteMany({ where });
-    }, { isolationLevel: 'Serializable' });
+        if (!restaurant) throw new NotFoundException('Store not found');
+        const where = {
+          restaurantId: storeId,
+          ...(body.section === null
+            ? { OR: [{ menuSection: null }, { menuSection: '' }] }
+            : { menuSection: body.section }),
+        };
+        const items = await tx.menuItem.findMany({ where, select: { id: true, name: true } });
+        for (const item of items) {
+          await tx.orderItem.updateMany({
+            where: { menuItemId: item.id, itemName: null },
+            data: { itemName: item.name },
+          });
+        }
+        return tx.menuItem.deleteMany({ where });
+      },
+      { isolationLevel: 'Serializable' },
+    );
   }
 
-  async deleteMenuItemById(id: string): Promise<void> {
+  async deleteMenuItemById(id: string, ownerId: string, isAdmin = false): Promise<void> {
     const menuItem = await this.prisma.menuItem.findUnique({
       where: { id },
+      select: { id: true, restaurant: { select: { ownerId: true } } },
     });
 
-    if (!menuItem) {
-      throw new NotFoundException(`Menu Item with Id ${id} not found`);
+    if (!menuItem || (!isAdmin && menuItem.restaurant?.ownerId !== ownerId)) {
+      throw new NotFoundException('Menu item not found');
     }
 
     await this.prisma.menuItem.delete({

@@ -30,6 +30,7 @@ import { PlacePhotosModule } from '@src/place-photos/place-photos.module';
 import { RestaurantOrdersModule } from '@src/restaurant-orders/restaurant-orders.module';
 import { EmployeeModule } from '@src/employees/employee.module';
 import { DecimalResponseInterceptor } from '@src/prisma/decimal-response.interceptor';
+import { AdminModule } from '@src/admin/admin.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { DecimalResponseInterceptor } from '@src/prisma/decimal-response.interce
     SousLabModule,
     PlacePhotosModule,
     EmployeeModule,
+    AdminModule,
   ],
   controllers: [
     AppController,

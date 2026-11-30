@@ -13,10 +13,10 @@ export class MenuItemController {
   constructor(private readonly menuItemService: MenuItemService) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Post('create')
-  createMenuItem(@Body() body: CreateMenuItemDto) {
-    return this.menuItemService.createMenuItem(body);
+  createMenuItem(@Body() body: CreateMenuItemDto, @User() user: { userId: string; role: Role[] }) {
+    return this.menuItemService.createMenuItem(body, user.userId, user.role.includes(Role.admin));
   }
 
   @Get('all')
@@ -35,40 +35,57 @@ export class MenuItemController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Post('section/:storeId')
   renameSection(
     @Param('storeId') storeId: string,
-    @User('userId') userId: string,
+    @User() user: { userId: string; role: Role[] },
     @Body() body: { section: string | null; title: string },
   ) {
-    return this.menuItemService.renameSection(storeId, userId, body);
+    return this.menuItemService.renameSection(
+      storeId,
+      user.userId,
+      body,
+      user.role.includes(Role.admin),
+    );
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Delete('section/:storeId')
   deleteSection(
     @Param('storeId') storeId: string,
-    @User('userId') userId: string,
+    @User() user: { userId: string; role: Role[] },
     @Body() body: { section: string | null },
   ) {
-    return this.menuItemService.deleteSection(storeId, userId, body);
+    return this.menuItemService.deleteSection(
+      storeId,
+      user.userId,
+      body,
+      user.role.includes(Role.admin),
+    );
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Post('update/:id')
-  updateMenuItem(@Param('id') id: string, @Body() body: UpdateMenuItemDto) {
-    return this.menuItemService.updateMenuItem(body, id);
+  updateMenuItem(
+    @Param('id') id: string,
+    @User() user: { userId: string; role: Role[] },
+    @Body() body: UpdateMenuItemDto,
+  ) {
+    return this.menuItemService.updateMenuItem(
+      body,
+      id,
+      user.userId,
+      user.role.includes(Role.admin),
+    );
   }
 
-  // Only admin can delete the restaurant
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.admin)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.admin, Role.restaurant_owner)
   @Delete(':id')
-  deleteItem(@Param('id') id: string) {
-    return this.menuItemService.deleteMenuItemById(id);
+  deleteItem(@Param('id') id: string, @User() user: { userId: string; role: Role[] }) {
+    return this.menuItemService.deleteMenuItemById(id, user.userId, user.role.includes(Role.admin));
   }
 }

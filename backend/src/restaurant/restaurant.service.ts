@@ -22,8 +22,10 @@ export class RestaurantService {
     });
   }
 
-  async updateRestaurant(id: string, ownerId: string, dto: UpdateRestaurantDto) {
-    const restaurant = await this.prisma.restaurant.findFirst({ where: { id, ownerId } });
+  async updateRestaurant(id: string, ownerId: string, dto: UpdateRestaurantDto, isAdmin = false) {
+    const restaurant = await this.prisma.restaurant.findFirst({
+      where: { id, ...(isAdmin ? {} : { ownerId }) },
+    });
     if (!restaurant) throw new NotFoundException('Store not found');
     const { address, hours, ...fields } = dto;
     return this.prisma.restaurant.update({
@@ -78,6 +80,13 @@ export class RestaurantService {
     return this.prisma.restaurant.findMany({
       where: { ownerId: ownerId },
       include: { address: true, hours: true },
+    });
+  }
+
+  async findAllRestaurants() {
+    return this.prisma.restaurant.findMany({
+      include: { address: true, hours: true },
+      orderBy: { createdAt: 'asc' },
     });
   }
 

@@ -41,6 +41,36 @@ export class EmployeeController {
     return this.service.remove(id, userId);
   }
 
+  @Get('admin/all')
+  @Roles(Role.admin)
+  listAllForAdmin() {
+    return this.service.listAllForAdmin();
+  }
+
+  @Get('admin/store/:storeId')
+  @Roles(Role.admin)
+  listStoreForAdmin(@Param('storeId') storeId: string) {
+    return this.service.listStoreForAdmin(storeId);
+  }
+
+  @Post('admin/store/:storeId')
+  @Roles(Role.admin)
+  createForAdmin(@Param('storeId') storeId: string, @Body() body: EmployeeInput) {
+    return this.service.createForAdmin(storeId, body);
+  }
+
+  @Patch('admin/:id')
+  @Roles(Role.admin)
+  updateForAdmin(@Param('id') id: string, @Body() body: EmployeeInput) {
+    return this.service.updateForAdmin(id, body);
+  }
+
+  @Delete('admin/:id')
+  @Roles(Role.admin)
+  removeForAdmin(@Param('id') id: string) {
+    return this.service.removeForAdmin(id);
+  }
+
   @Post(':id/status')
   setStatus(
     @Param('id') id: string,

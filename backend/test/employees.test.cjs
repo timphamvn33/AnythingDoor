@@ -80,3 +80,66 @@ test('a user whose email matches an employee gets employee access and is linked'
   await assert.rejects(service.myOrders('other-store', 'u1'), /Store not found/);
   await assert.rejects(service.myWork('missing'), /User not found/);
 });
+
+test('admin employee listings include management fields but exclude personal and pay information', async () => {
+  let query;
+  const { service } = makeService({
+    employee: {
+      findMany: async input => {
+        query = input;
+        return [
+        {
+          id: 'e1',
+          restaurantId: 's1',
+          name: 'Ann',
+          email: 'ann@example.com',
+          position: 'waiter',
+          shiftDays: ['monday'],
+          shiftStart: '09:00',
+          shiftEnd: '17:00',
+          isActive: true,
+          createdAt: new Date('2026-01-01T00:00:00Z'),
+          restaurant: { name: 'Cafe' },
+          birthday: new Date('1995-01-01T00:00:00Z'),
+          payRate: 99,
+          bankAccount: '123456789',
+        },
+        ];
+      },
+    },
+  });
+
+  const [employee] = await service.listAllForAdmin();
+  assert.equal(query.select.birthday, undefined);
+  assert.equal(query.select.payRate, undefined);
+  assert.equal(query.select.payrollAccounts, undefined);
+  assert.deepEqual(
+    Object.keys(employee).sort(),
+    [
+      'createdAt',
+      'email',
+      'id',
+      'isActive',
+      'name',
+      'position',
+      'restaurantId',
+      'shiftDays',
+      'shiftEnd',
+      'shiftStart',
+      'storeName',
+    ].sort(),
+  );
+  assert.equal(JSON.stringify(employee).includes('123456789'), false);
+  assert.equal(JSON.stringify(employee).includes('payRate'), false);
+  assert.equal(JSON.stringify(employee).includes('birthday'), false);
+});
+
+test('admin employee updates reject private pay and personal fields', async () => {
+  const { service } = makeService({
+    employee: { findFirst: async () => ({ id: 'e1' }) },
+  });
+  await assert.rejects(
+    service.updateForAdmin('e1', { payRate: 42 }),
+    /cannot include private pay or personal information/,
+  );
+});

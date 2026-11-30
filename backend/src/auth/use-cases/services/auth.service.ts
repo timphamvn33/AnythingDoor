@@ -113,7 +113,7 @@ export class AuthService {
       signupDto.phone.length > 15 ||
       !Array.isArray(signupDto.role) ||
       !signupDto.role.length ||
-      !signupDto.role.every(role => Object.values(Role).includes(role))
+      !signupDto.role.every(role => Object.values(Role).includes(role) && role !== Role.admin)
     ) {
       throw new BadRequestException('Please provide valid signup details.');
     }

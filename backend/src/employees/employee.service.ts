@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@src/prisma/prisma.service';
+import { Weekday } from '@db/generated/prisma/client';
 
-const WEEKDAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+const WEEKDAYS = Object.values(Weekday);
 const OFF_REASONS = ['on_leave', 'sick_leave', 'not_notified'];
 const LEAVE_TYPES = ['pto', 'sick'];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -23,16 +24,230 @@ export interface EmployeeInput {
   position?: string;
   payType?: string;
   payRate?: number;
-  shiftDays?: string[];
+  shiftDays?: Weekday[];
   shiftStart?: string | null;
   shiftEnd?: string | null;
   bankName?: string;
   bankAccount?: string;
 }
 
+type AdminEmployeeData = {
+  name?: string;
+  email?: string;
+  position?: string;
+  shiftDays?: Weekday[];
+  shiftStart?: string | null;
+  shiftEnd?: string | null;
+};
+
+type AdminEmployeeRecord = {
+  id: string;
+  restaurantId: string;
+  name: string;
+  email: string;
+  position: string;
+  shiftDays: Weekday[];
+  shiftStart: string | null;
+  shiftEnd: string | null;
+  isActive: boolean;
+  createdAt: Date;
+  restaurant?: { name: string } | null;
+};
+
 @Injectable()
 export class EmployeeService {
   constructor(private readonly prisma: PrismaService) {}
+
+  private presentForAdmin(employee: AdminEmployeeRecord) {
+    return {
+      id: employee.id,
+      restaurantId: employee.restaurantId,
+      storeName: employee.restaurant?.name ?? '',
+      name: employee.name,
+      email: employee.email,
+      position: employee.position,
+      shiftDays: employee.shiftDays,
+      shiftStart: employee.shiftStart,
+      shiftEnd: employee.shiftEnd,
+      isActive: employee.isActive,
+      createdAt: employee.createdAt,
+    };
+  }
+
+  async listAllForAdmin() {
+    const employees = await this.prisma.employee.findMany({
+      where: { isActive: true },
+      select: {
+        id: true,
+        restaurantId: true,
+        name: true,
+        email: true,
+        position: true,
+        shiftDays: true,
+        shiftStart: true,
+        shiftEnd: true,
+        isActive: true,
+        createdAt: true,
+        restaurant: { select: { name: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    return employees.map(employee => this.presentForAdmin(employee));
+  }
+
+  async listStoreForAdmin(storeId: string) {
+    const employees = await this.prisma.employee.findMany({
+      where: { restaurantId: storeId, isActive: true },
+      select: {
+        id: true,
+        restaurantId: true,
+        name: true,
+        email: true,
+        position: true,
+        shiftDays: true,
+        shiftStart: true,
+        shiftEnd: true,
+        isActive: true,
+        createdAt: true,
+        restaurant: { select: { name: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+    return employees.map(employee => this.presentForAdmin(employee));
+  }
+
+  private parseAdmin(
+    body: EmployeeInput,
+    partial: false,
+  ): AdminEmployeeData & { name: string; email: string };
+  private parseAdmin(body: EmployeeInput, partial: true): AdminEmployeeData;
+  private parseAdmin(body: EmployeeInput, partial: boolean): AdminEmployeeData {
+    if (!body || typeof body !== 'object')
+      throw new BadRequestException('Employee data is required');
+    if (
+      'birthday' in body ||
+      'payType' in body ||
+      'payRate' in body ||
+      'bankName' in body ||
+      'bankAccount' in body
+    ) {
+      throw new BadRequestException(
+        'Admin employee changes cannot include private pay or personal information.',
+      );
+    }
+    const data: AdminEmployeeData = {};
+    if (!partial || body.name !== undefined) {
+      if (typeof body.name !== 'string' || !body.name.trim()) {
+        throw new BadRequestException('Employee name is required');
+      }
+      data.name = body.name.trim();
+    }
+    if (!partial || body.email !== undefined) {
+      if (typeof body.email !== 'string' || !EMAIL.test(body.email.trim())) {
+        throw new BadRequestException('A valid employee email is required');
+      }
+      data.email = body.email.trim().toLowerCase();
+    }
+    if (body.position !== undefined) {
+      if (typeof body.position !== 'string' || !body.position.trim()) {
+        throw new BadRequestException('Invalid role');
+      }
+      data.position = body.position.trim();
+    } else if (!partial) {
+      data.position = 'waiter';
+    }
+    if (body.shiftDays !== undefined) {
+      if (!Array.isArray(body.shiftDays) || body.shiftDays.some(day => !WEEKDAYS.includes(day))) {
+        throw new BadRequestException('Invalid shift days');
+      }
+      data.shiftDays = [...new Set(body.shiftDays)];
+    } else if (!partial) {
+      data.shiftDays = [];
+    }
+    for (const key of ['shiftStart', 'shiftEnd'] as const) {
+      const value = body[key];
+      if (value === undefined) {
+        if (!partial) data[key] = null;
+      } else if (value === null || value === '') {
+        data[key] = null;
+      } else if (typeof value === 'string' && TIME.test(value)) {
+        data[key] = value;
+      } else {
+        throw new BadRequestException('Shift times must use HH:mm');
+      }
+    }
+    return data;
+  }
+
+  async createForAdmin(storeId: string, body: EmployeeInput) {
+    const store = await this.prisma.restaurant.findUnique({
+      where: { id: storeId },
+      select: { id: true },
+    });
+    if (!store) throw new NotFoundException('Store not found');
+    const data = this.parseAdmin(body, false);
+    const employee = await this.prisma.employee.create({
+      data: { ...data, restaurant: { connect: { id: storeId } }, payType: 'hourly', payRate: 0 },
+      select: {
+        id: true,
+        restaurantId: true,
+        name: true,
+        email: true,
+        position: true,
+        shiftDays: true,
+        shiftStart: true,
+        shiftEnd: true,
+        isActive: true,
+        createdAt: true,
+        restaurant: { select: { name: true } },
+      },
+    });
+    return this.presentForAdmin(employee);
+  }
+
+  async updateForAdmin(id: string, body: EmployeeInput) {
+    const employee = await this.prisma.employee.findFirst({
+      where: { id, isActive: true },
+      select: { id: true },
+    });
+    if (!employee) throw new NotFoundException('Employee not found');
+    const data = this.parseAdmin(body, true);
+    const updated = await this.prisma.employee.update({
+      where: { id },
+      data,
+      select: {
+        id: true,
+        restaurantId: true,
+        name: true,
+        email: true,
+        position: true,
+        shiftDays: true,
+        shiftStart: true,
+        shiftEnd: true,
+        isActive: true,
+        createdAt: true,
+        restaurant: { select: { name: true } },
+      },
+    });
+    return this.presentForAdmin(updated);
+  }
+
+  async removeForAdmin(id: string) {
+    const employee = await this.prisma.employee.findFirst({
+      where: { id, isActive: true },
+      select: { id: true },
+    });
+    if (!employee) throw new NotFoundException('Employee not found');
+    await this.prisma.workShift.updateMany({
+      where: { employeeId: employee.id, clockOut: null },
+      data: { clockOut: new Date() },
+    });
+    await this.prisma.employee.update({
+      where: { id },
+      data: { isActive: false, isWorking: false, offReason: null },
+    });
+    return { id, removed: true };
+  }
 
   private async assertStore(storeId: string, ownerId: string) {
     const store = await this.prisma.restaurant.findFirst({ where: { id: storeId, ownerId } });
@@ -70,7 +285,8 @@ export class EmployeeService {
   }
 
   private parse(body: EmployeeInput, partial: boolean) {
-    if (!body || typeof body !== 'object') throw new BadRequestException('Employee data is required');
+    if (!body || typeof body !== 'object')
+      throw new BadRequestException('Employee data is required');
     const data: Record<string, any> = {};
     if (!partial || body.name !== undefined) {
       if (typeof body.name !== 'string' || !body.name.trim()) {
@@ -103,7 +319,8 @@ export class EmployeeService {
       data.position = body.position.trim();
     }
     if (body.payType !== undefined) {
-      if (!['hourly', 'salary'].includes(body.payType)) throw new BadRequestException('Invalid pay type');
+      if (!['hourly', 'salary'].includes(body.payType))
+        throw new BadRequestException('Invalid pay type');
       data.payType = body.payType;
     }
     if (body.payRate !== undefined) {
@@ -140,7 +357,10 @@ export class EmployeeService {
       include: { ...include, restaurant: { select: { name: true } } },
       orderBy: { createdAt: 'asc' },
     });
-    return employees.map(e => ({ ...this.present(e), storeName: (e as any).restaurant?.name ?? '' }));
+    return employees.map(e => ({
+      ...this.present(e),
+      storeName: (e as any).restaurant?.name ?? '',
+    }));
   }
 
   async list(storeId: string, ownerId: string) {
@@ -174,7 +394,12 @@ export class EmployeeService {
     return this.load(employee.id);
   }
 
-  private async saveAccount(tx: any, employeeId: string, bankName: string | undefined, account: string) {
+  private async saveAccount(
+    tx: any,
+    employeeId: string,
+    bankName: string | undefined,
+    account: string,
+  ) {
     const provider = (bankName || 'bank').trim() || 'bank';
     const taken = await tx.payrollAccount.findFirst({
       where: { provider, providerAccountId: account },
@@ -211,13 +436,17 @@ export class EmployeeService {
 
   async setStatus(id: string, ownerId: string, body: { isWorking?: boolean; offReason?: string }) {
     await this.findOwned(id, ownerId);
-    if (typeof body?.isWorking !== 'boolean') throw new BadRequestException('isWorking is required');
+    if (typeof body?.isWorking !== 'boolean')
+      throw new BadRequestException('isWorking is required');
     if (!body.isWorking && !OFF_REASONS.includes(body.offReason as string)) {
       throw new BadRequestException('A reason is required when an employee is not working');
     }
     await this.prisma.employee.update({
       where: { id },
-      data: { isWorking: body.isWorking, offReason: body.isWorking ? null : (body.offReason as any) },
+      data: {
+        isWorking: body.isWorking,
+        offReason: body.isWorking ? null : (body.offReason as any),
+      },
     });
     return this.load(id);
   }
@@ -233,7 +462,9 @@ export class EmployeeService {
   }
 
   private async doClockIn(id: string) {
-    const open = await this.prisma.workShift.findFirst({ where: { employeeId: id, clockOut: null } });
+    const open = await this.prisma.workShift.findFirst({
+      where: { employeeId: id, clockOut: null },
+    });
     if (open) throw new BadRequestException('Employee is already clocked in');
     await this.prisma.$transaction([
       this.prisma.workShift.create({ data: { employeeId: id, clockIn: new Date() } }),
@@ -243,7 +474,9 @@ export class EmployeeService {
   }
 
   private async doClockOut(id: string) {
-    const open = await this.prisma.workShift.findFirst({ where: { employeeId: id, clockOut: null } });
+    const open = await this.prisma.workShift.findFirst({
+      where: { employeeId: id, clockOut: null },
+    });
     if (!open) throw new BadRequestException('Employee is not clocked in');
     await this.prisma.$transaction([
       this.prisma.workShift.update({ where: { id: open.id }, data: { clockOut: new Date() } }),
@@ -261,10 +494,14 @@ export class EmployeeService {
     return this.doRequestLeave(id, body);
   }
 
-  private async doRequestLeave(id: string, body: { type?: string; startsAt?: string; endsAt?: string }) {
+  private async doRequestLeave(
+    id: string,
+    body: { type?: string; startsAt?: string; endsAt?: string },
+  ) {
     const startsAt = new Date(body?.startsAt ?? '');
     const endsAt = new Date(body?.endsAt ?? '');
-    if (!LEAVE_TYPES.includes(body?.type as string)) throw new BadRequestException('Invalid leave type');
+    if (!LEAVE_TYPES.includes(body?.type as string))
+      throw new BadRequestException('Invalid leave type');
     if (Number.isNaN(startsAt.getTime()) || Number.isNaN(endsAt.getTime()) || endsAt < startsAt) {
       throw new BadRequestException('Invalid leave dates');
     }
@@ -319,7 +556,11 @@ export class EmployeeService {
     return this.doClockOut(id);
   }
 
-  async myLeave(id: string, userId: string, body: { type?: string; startsAt?: string; endsAt?: string }) {
+  async myLeave(
+    id: string,
+    userId: string,
+    body: { type?: string; startsAt?: string; endsAt?: string },
+  ) {
     await this.mineOrFail(id, userId);
     return this.doRequestLeave(id, body);
   }
@@ -328,7 +569,10 @@ export class EmployeeService {
     const rows = await this.findMine(userId);
     if (!rows.some(e => e.restaurantId === storeId)) throw new NotFoundException('Store not found');
     return this.prisma.order.findMany({
-      where: { restaurantId: storeId, status: { in: ['pending', 'accepted', 'preparing', 'ready'] as any } },
+      where: {
+        restaurantId: storeId,
+        status: { in: ['pending', 'accepted', 'preparing', 'ready'] as any },
+      },
       include: { orderItems: true },
       orderBy: { createdAt: 'asc' },
     });

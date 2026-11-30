@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post, Delete, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  ForbiddenException,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { RestaurantService } from './restaurant.service';
 import { CreateRestaurantDto } from './dto/create-restaurant.dto';
 import { UpdateRestaurantDto } from './dto/update-restaurant-profile.dto';
@@ -13,7 +22,7 @@ export class RestaurantController {
   constructor(private readonly restaurantService: RestaurantService) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Post('create')
   createRestaurant(@User('userId') userId: string, @Body() body: CreateRestaurantDto) {
     return this.restaurantService.createRestaurant(body, userId);
@@ -24,21 +33,39 @@ export class RestaurantController {
     return this.restaurantService.findRestaurantById(id);
   }
 
-  @Roles(Role.restaurant_owner)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Get('owner/:id')
-  getAllStoresByOwner(@Param('id') id: string) {
-    return this.restaurantService.findRestaurantByOwner(id);
+  getAllStoresByOwner(@Param('id') id: string, @User() user: { userId: string; role: Role[] }) {
+    const isAdmin = user.role.includes(Role.admin);
+    if (!isAdmin && id !== user.userId)
+      throw new ForbiddenException('You can only view your own stores.');
+    return isAdmin
+      ? this.restaurantService.findAllRestaurants()
+      : this.restaurantService.findRestaurantByOwner(id);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.restaurant_owner)
+  @Roles(Role.admin)
+  @Get('admin/all')
+  getAllRestaurants() {
+    return this.restaurantService.findAllRestaurants();
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.restaurant_owner, Role.admin)
   @Post('update/:id')
   updateRestaurant(
     @Param('id') id: string,
-    @User('userId') owenerId: string,
+    @User() user: { userId: string; role: Role[] },
     @Body() body: UpdateRestaurantDto,
   ) {
-    return this.restaurantService.updateRestaurant(id, owenerId, body);
+    return this.restaurantService.updateRestaurant(
+      id,
+      user.userId,
+      body,
+      user.role.includes(Role.admin),
+    );
   }
 
   // Only admin can delete the restaurant

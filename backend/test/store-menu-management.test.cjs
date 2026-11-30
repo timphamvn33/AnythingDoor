@@ -45,32 +45,45 @@ test('store updates replace hours and reject invalid schedules', async () => {
 test('menu creation allows no image and persists ingredients', async () => {
   let request;
   const service = new MenuItemService({
-    restaurant: { findUnique: async () => ({ id: 'store' }) },
+    restaurant: { findUnique: async () => ({ id: 'store', ownerId: 'owner' }) },
     menuItem: { create: async input => { request = input; return input; } },
   });
   await service.createMenuItem({
     name: 'Soup', price: 5, restaurantId: 'store', category: ['Lunch'], ingredients: 'Carrot',
-  });
+  }, 'owner');
   assert.equal(request.data.imgUrl, '');
   assert.equal(request.data.ingredients, 'Carrot');
-  await assert.rejects(service.createMenuItem({ name: 'Soup' }), /restaurant ID/);
+  await assert.rejects(service.createMenuItem({ name: 'Soup' }, 'owner'), /restaurant ID/);
+});
+
+test('menu creation is store-scoped for owners and available across stores to admins', async () => {
+  let created = 0;
+  const service = new MenuItemService({
+    restaurant: { findUnique: async () => ({ id: 'store', ownerId: 'other-owner' }) },
+    menuItem: { create: async () => { created++; } },
+  });
+  const data = { name: 'Soup', price: 5, restaurantId: 'store', category: ['Lunch'] };
+  await assert.rejects(service.createMenuItem(data, 'owner'), /Store not found/);
+  await service.createMenuItem(data, 'admin', true);
+  assert.equal(created, 1);
 });
 
 test('menu sections are stored on create and update', async () => {
   let created;
   let updated;
   const service = new MenuItemService({
-    restaurant: { findUnique: async () => ({ id: 'store' }) },
+    restaurant: { findUnique: async () => ({ id: 'store', ownerId: 'owner' }) },
     menuItem: {
       create: async input => { created = input; return input; },
+      findUnique: async () => ({ restaurant: { ownerId: 'owner' } }),
       update: async input => { updated = input; return input; },
     },
   });
   await service.createMenuItem({
     name: 'Cake', price: 5, restaurantId: 'store', category: ['Food'], menuSection: 'Desserts',
-  });
+  }, 'owner');
   assert.equal(created.data.menuSection, 'Desserts');
-  await service.updateMenuItem({ menuSection: 'Specials' }, 'item');
+  await service.updateMenuItem({ menuSection: 'Specials' }, 'item', 'owner');
   assert.equal(updated.data.menuSection, 'Specials');
 });
 
